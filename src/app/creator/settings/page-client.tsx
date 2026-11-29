@@ -270,7 +270,7 @@ export function AddSocialAccountForm() {
               </FormItem>
             )}
           />
-          <div className="col-span-2 flex justify-end">
+          <div className="flex justify-end sm:col-span-2">
             <Button
               type="submit"
               disabled={isPending || isSubmitting}

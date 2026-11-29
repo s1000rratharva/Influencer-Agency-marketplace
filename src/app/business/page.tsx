@@ -4,6 +4,9 @@ import { connection } from "next/server";
 import { ArrowRightIcon, PlusIcon } from "lucide-react";
 
 import { requireBusiness } from "@/lib/auth/session";
+import { campaignPath } from "@/lib/campaign-paths";
+import { campaignStatusVariant } from "@/lib/business-format";
+import { campaignStatusLabel } from "@/lib/labels";
 import {
   listBusinessCampaignApplicationGroups,
 } from "@/services/business-application.service";
@@ -182,10 +185,10 @@ function CampaignApplicationGroup({
   const { campaign, applicationCount } = group;
   return (
     <li className="py-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <Link
-            href={`/business/campaigns/${campaign.id}/applications`}
+            href={campaignPath(campaign, "applications")}
             className="text-sm font-medium hover:underline"
           >
             {campaign.title}
@@ -194,13 +197,13 @@ function CampaignApplicationGroup({
             {campaign.category} · {campaign.platforms.join(", ")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">Applications</span>
           <Badge variant="secondary" className="text-xs">
             {applicationCount}
           </Badge>
-          <Badge variant="outline" className="text-xs capitalize">
-            {campaign.status}
+          <Badge variant={campaignStatusVariant(campaign.status)} className="text-xs">
+            {campaignStatusLabel(campaign.status)}
           </Badge>
         </div>
       </div>

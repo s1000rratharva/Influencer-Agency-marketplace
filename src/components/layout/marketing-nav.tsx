@@ -48,7 +48,7 @@ export function MarketingNav() {
       {open ? (
         <nav
           id="marketing-mobile-menu"
-          className="absolute inset-x-5 top-16 z-40 grid gap-1 rounded-2xl border border-border bg-card p-2 shadow-xl sm:hidden"
+          className="absolute inset-x-5 top-16 z-40 grid max-h-[calc(100dvh-5rem)] gap-1 overflow-y-auto rounded-2xl border border-border bg-card p-2 shadow-xl sm:hidden"
           onClick={(event) => {
             if ((event.target as HTMLElement).closest("a")) setOpen(false);
           }}

@@ -11,8 +11,9 @@ import {
   formatPrice,
 } from "@/lib/business-format";
 import {
-  COLLABORATION_STATUS_HELP,
-  label,
+  collaborationStatusHelp,
+  collaborationStatusLabel,
+  deliverableStatusLabel,
 } from "@/lib/labels";
 import { uuidSchema } from "@/lib/validations/ids";
 import { getBusinessCollaboration } from "@/services/business-collaboration.service";
@@ -87,7 +88,7 @@ function DetailView({ collaboration }: { collaboration: BusinessCollaboration })
       </Link>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -96,9 +97,8 @@ function DetailView({ collaboration }: { collaboration: BusinessCollaboration })
                 </CardTitle>
                 <Badge
                   variant={collaborationStatusVariant(collaboration.status)}
-                  className="capitalize"
                 >
-                  {label(collaboration.status)}
+                  {collaborationStatusLabel(collaboration.status)}
                 </Badge>
               </div>
               <CardDescription>with {creatorName}</CardDescription>
@@ -184,12 +184,12 @@ function DetailView({ collaboration }: { collaboration: BusinessCollaboration })
           ) : null}
         </div>
 
-        <div className="space-y-6 lg:col-span-4">
+        <div className="min-w-0 space-y-6 lg:col-span-4">
           <Card>
             <CardHeader>
               <CardTitle>Next steps</CardTitle>
               <CardDescription>
-                {COLLABORATION_STATUS_HELP[collaboration.status]}
+                {collaborationStatusHelp(collaboration.status)}
               </CardDescription>
             </CardHeader>
             <CardContent className="grid gap-4">
@@ -279,7 +279,7 @@ function DeliverableRow({
           variant={deliverable.status === "approved" ? "default" : "outline"}
           className="text-xs capitalize"
         >
-          {label(deliverable.status)}
+          {deliverableStatusLabel(deliverable.status)}
         </Badge>
       </div>
       <p className="mt-1 flex items-center gap-1 text-xs text-muted-foreground">
@@ -315,11 +315,11 @@ function DetailSkeleton() {
     <div className="mx-auto w-full max-w-5xl px-4 py-8" aria-hidden>
       <div className="h-4 w-44 animate-pulse rounded bg-muted" />
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <Card className="h-64 animate-pulse" />
           <Card className="h-48 animate-pulse" />
         </div>
-        <div className="space-y-6 lg:col-span-4">
+        <div className="min-w-0 space-y-6 lg:col-span-4">
           <Card className="h-44 animate-pulse" />
           <Card className="h-52 animate-pulse" />
         </div>

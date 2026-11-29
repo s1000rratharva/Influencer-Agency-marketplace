@@ -4,10 +4,12 @@ import { connection } from "next/server";
 import { notFound } from "next/navigation";
 
 import { requireBusiness } from "@/lib/auth/session";
+import { campaignPath } from "@/lib/campaign-paths";
 import {
   applicationStatusVariant,
   formatPrice,
 } from "@/lib/business-format";
+import { applicationStatusLabel } from "@/lib/labels";
 import { uuidSchema } from "@/lib/validations/ids";
 import { getBusinessApplication } from "@/services/business-application.service";
 import { ApplicationReviewActions } from "@/components/business/application-review-actions";
@@ -64,8 +66,8 @@ async function ApplicationLoader({
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <Link
         href={
-          application.campaign_id
-            ? `/business/campaigns/${application.campaign_id}/applications`
+          application.campaign
+            ? campaignPath(application.campaign, "applications")
             : "/business/campaigns"
         }
         className="text-sm text-muted-foreground hover:text-foreground"
@@ -83,14 +85,14 @@ async function ApplicationLoader({
         </div>
         <Badge
           variant={applicationStatusVariant(application.status)}
-          className="w-fit capitalize"
+          className="w-fit"
         >
-          {application.status}
+          {applicationStatusLabel(application.status)}
         </Badge>
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <CardHeader>
             <CardTitle>Proposal</CardTitle>
             <CardDescription>What the creator plans to deliver.</CardDescription>
@@ -108,7 +110,7 @@ async function ApplicationLoader({
           </CardContent>
         </Card>
 
-        <div className="grid gap-6">
+        <div className="grid min-w-0 gap-6">
           <Card>
             <CardHeader>
               <CardTitle>Details</CardTitle>
@@ -143,8 +145,8 @@ async function ApplicationLoader({
             <CardHeader>
               <CardTitle>Review</CardTitle>
               <CardDescription>
-                Accepting opens a negotiation with this creator. Finalize one
-                creator after you agree on the work and price.
+                Choose one clear next step. You can message the creator before
+                making a final decision.
               </CardDescription>
             </CardHeader>
             <CardContent>

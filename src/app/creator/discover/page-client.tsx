@@ -1,9 +1,11 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRightIcon, ChevronLeftIcon, ChevronRightIcon, SparklesIcon } from "lucide-react";
 
 import type { RecommendationPage, RecommendedCampaign } from "@/types/recommendation.types";
+import { creatorCampaignPath } from "@/lib/campaign-paths";
 import { label } from "@/lib/labels";
 import { formatMoneyRange } from "@/lib/money";
 import { RECOMMENDATION_SECTIONS } from "@/lib/recommendation";
@@ -167,31 +169,43 @@ export function CampaignCard({
 
   return (
     <Link
-      href={`/creator/campaigns/${campaign.id}`}
+      href={creatorCampaignPath(campaign)}
       className="group block h-full rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       aria-label={`View details for ${campaign.title}`}
     >
       <Card className="flex h-full flex-col gap-0 overflow-hidden py-0 transition-all duration-200 hover:-translate-y-0.5 hover:border-foreground/40 hover:shadow-[0_22px_50px_color-mix(in_srgb,var(--foreground)_9%,transparent)]">
         <CardContent className="relative p-0">
           <div className="relative aspect-[16/10] overflow-hidden border-b border-border bg-gradient-to-br from-foreground/10 via-muted to-background">
-            <div
-              aria-hidden
-              className={`absolute -top-12 size-40 rounded-full border border-foreground/10 ${motifOffset}`}
-            />
-            <div
-              aria-hidden
-              className="absolute -bottom-16 right-0 size-48 rounded-full border border-foreground/10"
-            />
-            <div
-              aria-hidden
-              className="absolute inset-y-8 right-10 w-px rotate-12 bg-foreground/10"
-            />
-            <span
-              aria-hidden
-              className="pointer-events-none absolute -bottom-4 right-3 select-none text-[5.5rem] font-black leading-none tracking-[-0.09em] text-foreground/10"
-            >
-              {initials}
-            </span>
+            {campaign.image_url ? (
+              <Image
+                src={campaign.image_url}
+                alt={campaign.image_alt || `${campaign.title} campaign photo`}
+                fill
+                sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 33vw"
+                className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            ) : (
+              <>
+                <div
+                  aria-hidden
+                  className={`absolute -top-12 size-40 rounded-full border border-foreground/10 ${motifOffset}`}
+                />
+                <div
+                  aria-hidden
+                  className="absolute -bottom-16 right-0 size-48 rounded-full border border-foreground/10"
+                />
+                <div
+                  aria-hidden
+                  className="absolute inset-y-8 right-10 w-px rotate-12 bg-foreground/10"
+                />
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute -bottom-4 right-3 select-none text-[5.5rem] font-black leading-none tracking-[-0.09em] text-foreground/10"
+                >
+                  {initials}
+                </span>
+              </>
+            )}
 
             <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
               <Badge
@@ -251,7 +265,7 @@ export function CampaignCard({
         </CardHeader>
 
         <CardFooter className="mt-auto border-t px-4 py-3">
-          <div className="flex w-full items-center justify-between gap-3">
+          <div className="flex w-full flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 Budget ({campaign.currency})

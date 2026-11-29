@@ -124,9 +124,13 @@
   }
   html {
     @apply font-sans scroll-smooth;
+    max-width: 100%;
+    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground;
+    max-width: 100%;
+    overflow-x: clip;
     background-image:
       radial-gradient(
         circle at 8% -10%,
@@ -138,7 +142,8 @@
         color-mix(in srgb, var(--secondary) 70%, transparent),
         transparent 30rem
       );
-    background-attachment: fixed;
+    /* Fixed attachments repaint poorly on mobile browsers. */
+    background-attachment: scroll;
   }
   ::selection {
     background: color-mix(in srgb, var(--primary) 22%, transparent);
@@ -146,6 +151,12 @@
   }
   [data-slot="button"] {
     box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 8%, transparent);
+  }
+}
+
+@media (min-width: 768px) {
+  body {
+    background-attachment: fixed;
   }
 }
 

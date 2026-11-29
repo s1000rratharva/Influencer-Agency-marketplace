@@ -415,14 +415,14 @@ export function ProfileEditForm({
             </CardContent>
           </Card>
 
-          <div className="flex items-center justify-between gap-3">
-            <Button type="button" variant="outline" asChild>
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <Button type="button" variant="outline" asChild className="w-full sm:w-auto">
               <Link href="/creator/profile">Cancel</Link>
             </Button>
             <Button
               type="submit"
               disabled={isPending || isSubmitting}
-              className="min-w-32"
+              className="w-full min-w-32 sm:w-auto"
             >
               {isPending || isSubmitting ? (
                 <>
