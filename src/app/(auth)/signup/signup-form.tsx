@@ -2,15 +2,10 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import {
-  AlertCircleIcon,
-  EyeIcon,
-  EyeOffIcon,
-  Loader2Icon,
-} from "lucide-react";
+import { AlertCircleIcon, Loader2Icon } from "lucide-react";
 
 import { signup, type AuthFormState } from "@/app/(auth)/actions";
 import { GoogleAuthButton } from "@/components/auth/google-auth-button";
@@ -26,6 +21,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { PasswordInput } from "@/components/ui/password-input";
 import { signupSchema } from "@/lib/validations/auth";
 import { cn } from "cn";
 import type * as z from "zod";
@@ -56,7 +52,6 @@ export function SignupForm() {
   const next = searchParams.get("next");
   const roleParam = searchParams.get("role");
   const initialRole = roleParam === "business" ? "business" : "creator";
-  const [showPassword, setShowPassword] = useState(false);
 
   const [state, formAction, isPending] = useActionState(signup, initialState);
 
@@ -93,12 +88,12 @@ export function SignupForm() {
   const selectedRole = useWatch({ control: form.control, name: "role" });
 
   return (
-    <div className="rounded-3xl border border-border bg-card p-6 shadow-[0_18px_45px_color-mix(in_srgb,var(--foreground)_8%,transparent)] sm:p-7">
-      <h1 className="text-xl font-semibold tracking-tight">
+    <div className="rounded-3xl border border-border bg-card p-5 shadow-[0_18px_45px_color-mix(in_srgb,var(--foreground)_8%,transparent)] sm:p-6">
+      <h1 className="text-lg font-semibold tracking-tight">
         Create your account
       </h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Free to join. No card needed — choose how you&apos;ll use the platform below.
+      <p className="mt-0.5 text-xs text-muted-foreground sm:text-sm">
+        Free to join. No card needed.
       </p>
 
       {state.error ? (
@@ -110,7 +105,7 @@ export function SignupForm() {
       ) : null}
 
       <Form {...form}>
-        <form action={formAction} className="mt-6 grid gap-4" noValidate>
+        <form action={formAction} className="mt-4 grid gap-2.5 sm:gap-3" noValidate>
           <FormField
             control={form.control}
             name="role"
@@ -129,7 +124,7 @@ export function SignupForm() {
                       aria-checked={field.value === option.value}
                       onClick={() => field.onChange(option.value)}
                       className={cn(
-                        "rounded-2xl border p-3 text-left transition-colors outline-none",
+                        "rounded-xl border p-2 text-left transition-colors outline-none sm:p-2.5",
                         "focus-visible:ring-3 focus-visible:ring-ring/50",
                         field.value === option.value
                           ? "border-primary bg-primary/5"
@@ -139,7 +134,7 @@ export function SignupForm() {
                       <span className="block text-sm font-medium">
                         {option.title}
                       </span>
-                      <span className="mt-1 block text-xs text-muted-foreground">
+                      <span className="mt-0.5 block text-[11px] leading-tight text-muted-foreground sm:text-xs">
                         {option.description}
                       </span>
                     </button>
@@ -150,6 +145,7 @@ export function SignupForm() {
             )}
           />
 
+          <div className="grid gap-2.5 sm:grid-cols-2">
           <FormField
             control={form.control}
             name="fullName"
@@ -160,6 +156,7 @@ export function SignupForm() {
                   <Input
                     autoComplete="name"
                     placeholder="Your name"
+                    className="h-9"
                     {...field}
                   />
                 </FormControl>
@@ -179,6 +176,7 @@ export function SignupForm() {
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
+                    className="h-9"
                     {...field}
                   />
                 </FormControl>
@@ -186,6 +184,8 @@ export function SignupForm() {
               </FormItem>
             )}
           />
+
+          </div>
 
           <FormField
             control={form.control}
@@ -194,39 +194,20 @@ export function SignupForm() {
               <FormItem>
                 <FormLabel>Password</FormLabel>
                 <FormControl>
-                  <Input
-                    type={showPassword ? "text" : "password"}
+                  <PasswordInput
                     autoComplete="new-password"
                     placeholder="At least 8 characters"
+                    className="h-9"
                     {...field}
                   />
                 </FormControl>
-                <FormDescription>
-                  At least 8 characters with a letter and a number.
+                <FormDescription className="text-[11px]">
+                  8+ characters, including a letter and a number.
                 </FormDescription>
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((current) => !current)}
-                  className="-mt-1 inline-flex items-center gap-1.5 self-start text-xs font-medium text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-                >
-                  {showPassword ? (
-                    <EyeOffIcon className="size-3.5" aria-hidden="true" />
-                  ) : (
-                    <EyeIcon className="size-3.5" aria-hidden="true" />
-                  )}
-                  {showPassword ? "Hide password" : "Show password"}
-                </button>
                 <FormMessage />
               </FormItem>
             )}
           />
-
-          <div className="rounded-xl bg-muted px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-            <span className="font-medium text-foreground">What happens next: </span>
-            {selectedRole === "business"
-              ? "a quick company setup, then create your first campaign."
-              : "a short guided profile setup, then browse open campaigns."}
-          </div>
 
           <Button type="submit" disabled={isPending} className="w-full">
             {isPending ? (
@@ -241,7 +222,7 @@ export function SignupForm() {
         </form>
       </Form>
 
-      <div className="mt-6">
+      <div className="mt-4">
         <div className="flex items-center gap-3" aria-hidden="true">
           <span className="h-px flex-1 bg-border" />
           <span className="text-xs uppercase tracking-wide text-muted-foreground">
@@ -249,19 +230,19 @@ export function SignupForm() {
           </span>
           <span className="h-px flex-1 bg-border" />
         </div>
-        <div className="mt-4">
+        <div className="mt-3">
           <GoogleAuthButton
             role={selectedRole ?? initialRole}
             next={next}
             label="Sign up with Google"
           />
         </div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
+        <p className="mt-1.5 text-center text-[11px] text-muted-foreground">
           We&apos;ll use the account type you selected above.
         </p>
       </div>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
+      <p className="mt-4 text-center text-xs text-muted-foreground sm:text-sm">
         Already have an account?{" "}
         <Link
           href={`/login${next ? `?next=${encodeURIComponent(next)}` : ""}`}
