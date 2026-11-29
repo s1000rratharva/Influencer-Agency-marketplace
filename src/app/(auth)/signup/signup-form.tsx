@@ -120,7 +120,7 @@ export function SignupForm() {
                     of the submitted FormData. */}
                 <input type="hidden" name={field.name} value={field.value} readOnly />
                 <FormLabel>I&apos;m joining as…</FormLabel>
-                <div className="grid grid-cols-2 gap-3" role="radiogroup">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2" role="radiogroup">
                   {ROLE_OPTIONS.map((option) => (
                     <button
                       key={option.value}

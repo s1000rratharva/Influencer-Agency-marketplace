@@ -71,14 +71,14 @@ export default function HomePage() {
           >
             <Link
               href="/signup?role=creator"
-              className="inline-flex h-11 items-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-[0_10px_24px_color-mix(in_srgb,var(--primary)_22%,transparent)] transition-all hover:-translate-y-0.5 hover:bg-primary/90"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary px-5 text-sm font-medium text-primary-foreground shadow-[0_10px_24px_color-mix(in_srgb,var(--primary)_22%,transparent)] transition-all hover:-translate-y-0.5 hover:bg-primary/90 sm:w-auto"
             >
               Find campaigns
               <ArrowRight className="size-4" />
             </Link>
             <Link
               href="/signup?role=business"
-              className="inline-flex h-11 items-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:bg-secondary/70"
+              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full border border-border bg-card px-5 text-sm font-medium text-foreground shadow-sm transition-all hover:-translate-y-0.5 hover:bg-secondary/70 sm:w-auto"
             >
               Hire creators
             </Link>

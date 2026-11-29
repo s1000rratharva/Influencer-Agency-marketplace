@@ -185,7 +185,7 @@ function CampaignApplicationGroup({
   const { campaign, applicationCount } = group;
   return (
     <li className="py-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
         <div className="min-w-0">
           <Link
             href={campaignPath(campaign, "applications")}
@@ -197,7 +197,7 @@ function CampaignApplicationGroup({
             {campaign.category} · {campaign.platforms.join(", ")}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs text-muted-foreground">Applications</span>
           <Badge variant="secondary" className="text-xs">
             {applicationCount}

@@ -265,7 +265,7 @@ export function CampaignCard({
         </CardHeader>
 
         <CardFooter className="mt-auto border-t px-4 py-3">
-          <div className="flex w-full items-center justify-between gap-3">
+          <div className="flex w-full flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
             <div className="min-w-0">
               <p className="text-[10px] font-medium uppercase tracking-[0.14em] text-muted-foreground">
                 Budget ({campaign.currency})

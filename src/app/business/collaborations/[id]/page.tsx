@@ -88,7 +88,7 @@ function DetailView({ collaboration }: { collaboration: BusinessCollaboration })
       </Link>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <Card>
             <CardHeader>
               <div className="flex flex-wrap items-center justify-between gap-3">
@@ -184,7 +184,7 @@ function DetailView({ collaboration }: { collaboration: BusinessCollaboration })
           ) : null}
         </div>
 
-        <div className="space-y-6 lg:col-span-4">
+        <div className="min-w-0 space-y-6 lg:col-span-4">
           <Card>
             <CardHeader>
               <CardTitle>Next steps</CardTitle>
@@ -315,11 +315,11 @@ function DetailSkeleton() {
     <div className="mx-auto w-full max-w-5xl px-4 py-8" aria-hidden>
       <div className="h-4 w-44 animate-pulse rounded bg-muted" />
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
-        <div className="space-y-6 lg:col-span-8">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           <Card className="h-64 animate-pulse" />
           <Card className="h-48 animate-pulse" />
         </div>
-        <div className="space-y-6 lg:col-span-4">
+        <div className="min-w-0 space-y-6 lg:col-span-4">
           <Card className="h-44 animate-pulse" />
           <Card className="h-52 animate-pulse" />
         </div>

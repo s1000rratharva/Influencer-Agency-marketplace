@@ -92,7 +92,7 @@ async function ApplicationLoader({
       </div>
 
       <div className="mt-8 grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
+        <Card className="min-w-0 lg:col-span-2">
           <CardHeader>
             <CardTitle>Proposal</CardTitle>
             <CardDescription>What the creator plans to deliver.</CardDescription>
@@ -110,7 +110,7 @@ async function ApplicationLoader({
           </CardContent>
         </Card>
 
-        <div className="grid gap-6">
+        <div className="grid min-w-0 gap-6">
           <Card>
             <CardHeader>
               <CardTitle>Details</CardTitle>

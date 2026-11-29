@@ -22,7 +22,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
@@ -169,6 +168,11 @@ function CollaborationRow({
             : "Price not agreed"}{" "}
           · {formatDate(collaboration.deadline)}
         </p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          {collaboration.deliverables.length > 0
+            ? `${approved} of ${collaboration.deliverables.length} deliverables approved`
+            : "No deliverables agreed yet"}
+        </p>
       </div>
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <Badge variant={collaborationStatusVariant(collaboration.status)}>
@@ -180,11 +184,6 @@ function CollaborationRow({
           </Link>
         </Button>
       </div>
-      <CardFooter className="border-t p-0 pt-3 text-xs text-muted-foreground">
-        {collaboration.deliverables.length > 0
-          ? `${approved} of ${collaboration.deliverables.length} deliverables approved`
-          : "No deliverables agreed yet"}
-      </CardFooter>
     </li>
   );
 }

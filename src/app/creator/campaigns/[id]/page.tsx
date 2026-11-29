@@ -95,7 +95,7 @@ function CampaignView({
       </Link>
 
       <div className="grid gap-6 lg:grid-cols-12">
-        <div className="lg:col-span-8 space-y-6">
+        <div className="min-w-0 space-y-6 lg:col-span-8">
           {campaignEnded ? (
             <Card className="border-amber-500/40 bg-amber-500/10">
               <CardContent className="p-4 text-sm">
@@ -221,7 +221,7 @@ function CampaignView({
           )}
         </div>
 
-        <div className="lg:col-span-4">
+        <div className="min-w-0 lg:col-span-4">
           <ApplyCard
             campaignId={campaign.id}
             applied={applied}

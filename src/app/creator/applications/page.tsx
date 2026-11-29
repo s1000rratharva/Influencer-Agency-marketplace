@@ -55,8 +55,8 @@ function ApplicationsView({
 }) {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">
             My applications
           </h1>
@@ -108,8 +108,8 @@ function ApplicationCard({
   return (
     <Card className="overflow-hidden">
       <CardContent className="p-0">
-        <div className="flex items-center justify-between p-4">
-          <div className="flex items-center gap-3">
+        <div className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-center gap-3">
             <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted">
               <span className="text-sm font-medium">
                 {app.campaign?.title.charAt(0) ?? "C"}
@@ -163,12 +163,12 @@ function ApplicationCard({
           </p>
         ) : null}
       </CardContent>
-      <CardFooter className="flex items-center justify-between border-t px-4 py-3 text-xs">
-        <span className="truncate text-muted-foreground">
+      <CardFooter className="flex flex-col items-start gap-2 border-t px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between">
+        <span className="w-full truncate text-muted-foreground sm:w-auto">
           {app.proposal.slice(0, 100)}
           {app.proposal.length > 100 ? "…" : ""}
         </span>
-        <span className="flex items-center gap-3">
+        <span className="flex w-full shrink-0 items-center justify-between gap-3 sm:w-auto sm:justify-end">
           <span className="text-muted-foreground">
             {formatMoney(app.expected_price, app.currency)}
           </span>

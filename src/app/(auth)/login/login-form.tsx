@@ -109,7 +109,7 @@ export function LoginForm() {
             name="password"
             render={({ field }) => (
               <FormItem>
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <FormLabel>Password</FormLabel>
                   <Link
                     href="/forgot-password"

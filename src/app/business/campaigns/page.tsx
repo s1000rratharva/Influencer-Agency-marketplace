@@ -111,7 +111,7 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
           {new Date(campaign.updated_at).toLocaleDateString()}
         </p>
       </div>
-      <div className="flex shrink-0 items-center gap-3">
+      <div className="flex shrink-0 flex-wrap items-center gap-2 sm:gap-3">
         <Badge variant={campaignStatusVariant(campaign.status)}>
           {campaignStatusLabel(campaign.status)}
         </Badge>
