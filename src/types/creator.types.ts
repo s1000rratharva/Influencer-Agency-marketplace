@@ -267,4 +267,6 @@ export interface CreatorDirectoryEntry {
   content_types: string[];
   collaboration_preferences: string[];
   created_at: string;
+  /** Only completed creators are listed to businesses (browse page). */
+  onboarding_completed: boolean;
 }

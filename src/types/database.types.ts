@@ -978,6 +978,7 @@ export type Database = {
           full_name: string | null;
           languages: string[];
           niches: string[];
+          onboarding_completed: boolean;
           profile_id: string;
           state: string | null;
           username: string | null;

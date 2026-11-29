@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import {
   Bell,
+  Compass,
   Handshake,
   LayoutDashboard,
   Megaphone,
@@ -37,6 +38,7 @@ export default function BusinessLayout({
       label: "Workspace",
       items: [
         { href: "/business", label: "Dashboard", icon: LayoutDashboard, exact: true },
+        { href: "/business/discover-creators", label: "Discover creators", icon: Compass },
         { href: "/business/campaigns", label: "Campaigns", icon: Megaphone },
         { href: "/business/collaborations", label: "Collaborations", icon: Handshake },
       ],

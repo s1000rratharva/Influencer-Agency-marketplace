@@ -13,7 +13,7 @@ export function PortfolioView({ items }: { items: PortfolioItem[] }) {
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight">Portfolio</h1>
           <p className="text-sm text-muted-foreground">
@@ -21,7 +21,7 @@ export function PortfolioView({ items }: { items: PortfolioItem[] }) {
             studies.
           </p>
         </div>
-        <Button onClick={() => setOpen(true)}>
+        <Button onClick={() => setOpen(true)} className="shrink-0">
           <PlusIcon className="size-4 shrink-0" />
           Add item
         </Button>

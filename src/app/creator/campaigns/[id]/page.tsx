@@ -212,7 +212,7 @@ function CampaignView({
                   </div>
                 </div>
                 {campaign.business.website && (
-                  <p className="text-sm text-muted-foreground">
+                  <p className="break-all text-sm text-muted-foreground">
                     {campaign.business.website}
                   </p>
                 )}
@@ -246,7 +246,9 @@ function Detail({
   return (
     <div className="grid gap-1">
       <span className="font-medium">{label}</span>
-      <span className={muted ? "text-muted-foreground" : undefined}>{value}</span>
+      <span className={`break-words${muted ? " text-muted-foreground" : ""}`}>
+        {value}
+      </span>
     </div>
   );
 }

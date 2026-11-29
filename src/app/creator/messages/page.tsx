@@ -95,7 +95,7 @@ function MessagesView({
                     </div>
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <p className="text-sm font-medium">{title}</p>
+                        <p className="min-w-0 truncate text-sm font-medium">{title}</p>
                         {campaign ? (
                           <span className="truncate text-xs text-muted-foreground">
                             · {campaign}

@@ -98,11 +98,11 @@ async function ApplicationLoader({
             <CardDescription>What the creator plans to deliver.</CardDescription>
           </CardHeader>
           <CardContent className="grid gap-5">
-            <p className="whitespace-pre-wrap text-sm">{application.proposal}</p>
+            <p className="whitespace-pre-wrap break-words text-sm">{application.proposal}</p>
             {application.why_suitable ? (
               <div>
                 <p className="text-xs text-muted-foreground">Why they&apos;re a good fit</p>
-                <p className="mt-1 whitespace-pre-wrap text-sm">
+                <p className="mt-1 whitespace-pre-wrap break-words text-sm">
                   {application.why_suitable}
                 </p>
               </div>
@@ -129,6 +129,14 @@ async function ApplicationLoader({
                     ? `@${application.creator.username}`
                     : "No handle yet"}
                 </p>
+                {application.creator?.profile_id ? (
+                  <Link
+                    href={`/business/discover-creators/${application.creator.profile_id}`}
+                    className="mt-1 inline-flex text-sm font-medium underline-offset-4 hover:underline"
+                  >
+                    View portfolio →
+                  </Link>
+                ) : null}
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Location</p>

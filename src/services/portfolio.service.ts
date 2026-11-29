@@ -94,6 +94,28 @@ export async function updateOwnPortfolioItem(
   return { ok: true, data: data as PortfolioItem };
 }
 
+/**
+ * Another creator's portfolio items, in the same order a viewer sees them.
+ *
+ * `portfolio_items` is public-read by design (RLS `portfolio_items_select`),
+ * so businesses can open a portfolio without owner scoping — the id filter
+ * only keeps the query narrow. Used by the creator detail page.
+ */
+export async function listPortfolioItemsFor(
+  profileId: string,
+): Promise<PortfolioItem[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("portfolio_items")
+    .select("*")
+    .eq("profile_id", profileId)
+    .order("position", { ascending: true })
+    .order("created_at", { ascending: true });
+
+  if (error) return [];
+  return (data as PortfolioItem[]) ?? [];
+}
+
 /** Remove one of the caller's own portfolio items. */
 export async function removeOwnPortfolioItem(
   userId: string,

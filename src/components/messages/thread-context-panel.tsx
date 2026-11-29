@@ -109,7 +109,7 @@ export function ThreadContextPanel({
           {collaboration.terms ? (
             <p className="text-xs text-muted-foreground">
               <span className="font-medium text-foreground">Terms: </span>
-              <span className="line-clamp-2">{collaboration.terms}</span>
+              <span className="wrap-anywhere line-clamp-2">{collaboration.terms}</span>
             </p>
           ) : null}
         </CardContent>
