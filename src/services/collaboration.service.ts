@@ -83,6 +83,9 @@ export async function listOwnCollaborations(
       campaigns ( id, title )`,
     )
     .eq("creator_profile_id", userId)
+    // Direct outreach threads (business approached the creator from Discover
+    // creators) carry no campaign or application — they live in Messages only.
+    .or("campaign_id.not.is.null,application_id.not.is.null")
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];

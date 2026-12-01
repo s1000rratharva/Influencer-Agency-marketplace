@@ -54,7 +54,8 @@ function MessagesView({
       <div>
         <h1 className="text-2xl font-semibold tracking-tight">Messages</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Conversations with the businesses you collaborate with.
+          Businesses that approached you, plus the collaborations you&apos;re
+          working on.
         </p>
       </div>
 
@@ -100,6 +101,10 @@ function MessagesView({
                           <span className="truncate text-xs text-muted-foreground">
                             · {campaign}
                           </span>
+                        ) : conversation.collaboration?.campaign_id === null ? (
+                          <Badge variant="outline" className="text-xs">
+                            Direct
+                          </Badge>
                         ) : null}
                       </div>
                       {deal ? (

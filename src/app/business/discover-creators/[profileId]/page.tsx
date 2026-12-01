@@ -9,6 +9,7 @@ import { requireBusiness } from "@/lib/auth/session";
 import { verificationStatusLabel } from "@/lib/labels";
 import { uuidSchema } from "@/lib/validations/ids";
 import { getCreatorPortfolio } from "@/services/creator-directory.service";
+import { ApproachCreatorButton } from "@/components/business/approach-creator-button";
 import { PortfolioGallery } from "@/components/business/portfolio-gallery";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
@@ -115,10 +116,16 @@ async function CreatorPortfolioLoader({ params }: PageProps) {
             ) : null}
           </div>
 
-          <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-center sm:w-36">
-            <p className="text-2xl font-semibold">{items.length}</p>
-            <p className="text-xs text-muted-foreground">
-              Portfolio {items.length === 1 ? "item" : "items"}
+          <div className="flex shrink-0 flex-col gap-3 sm:w-44">
+            <div className="rounded-xl border border-border bg-muted/30 px-4 py-3 text-center">
+              <p className="text-2xl font-semibold">{items.length}</p>
+              <p className="text-xs text-muted-foreground">
+                Portfolio {items.length === 1 ? "item" : "items"}
+              </p>
+            </div>
+            <ApproachCreatorButton creatorId={creator.profile_id} />
+            <p className="text-center text-xs text-muted-foreground">
+              Starts a direct message thread — no campaign needed.
             </p>
           </div>
         </CardContent>
@@ -180,6 +187,7 @@ function CreatorPortfolioSkeleton() {
             <div className="mt-3 h-4 w-full max-w-72 animate-pulse rounded-xl bg-muted" />
             <div className="mt-4 h-4 w-full max-w-lg animate-pulse rounded-xl bg-muted" />
           </div>
+          <div className="hidden h-28 w-44 shrink-0 animate-pulse rounded-xl border border-border bg-card sm:block" />
         </div>
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

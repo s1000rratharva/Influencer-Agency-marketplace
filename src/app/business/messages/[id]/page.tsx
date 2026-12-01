@@ -92,6 +92,9 @@ function ThreadView({
     detail.collaboration.applicationStatus
       ? simpleApplicationStatus(detail.collaboration.applicationStatus)
       : "all";
+  const isDirect =
+    detail.collaboration.campaign_id === null &&
+    detail.collaboration.application_id === null;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
@@ -103,7 +106,8 @@ function ThreadView({
         }
         className="mb-4 inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
       >
-        <ArrowLeftIcon className="size-4" /> Back to campaign messages
+        <ArrowLeftIcon className="size-4" />{" "}
+        {campaignRef ? "Back to campaign messages" : "Back to messages"}
       </Link>
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -164,14 +168,16 @@ function ThreadView({
         initialMessages={messages}
       />
 
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        <Link
-          href={`/business/collaborations/${detail.collaboration.id}`}
-          className="hover:text-foreground hover:underline"
-        >
-          View collaboration details
-        </Link>
-      </p>
+      {isDirect ? null : (
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          <Link
+            href={`/business/collaborations/${detail.collaboration.id}`}
+            className="hover:text-foreground hover:underline"
+          >
+            View collaboration details
+          </Link>
+        </p>
+      )}
     </div>
   );
 }
