@@ -5,6 +5,7 @@ import {
   addOwnPortfolioItem,
   listOwnPortfolioItems,
   removeOwnPortfolioItem,
+  updateOwnPortfolioItem,
 } from "@/services/portfolio.service";
 import { portfolioItemSchema } from "@/lib/validations/portfolio";
 import { uuidSchema } from "@/lib/validations/ids";
@@ -48,6 +49,40 @@ export async function addPortfolioItem(
   const { user } = await requireCreator();
 
   const result = await addOwnPortfolioItem(user.id, {
+    title: parsed.data.title.trim(),
+    description: parsed.data.description ?? null,
+    media_type: parsed.data.media_type,
+    media_url: parsed.data.media_url,
+  });
+
+  if (!result.ok) {
+    return { ...EMPTY_STATE, message: result.message };
+  }
+
+  return { ...EMPTY_STATE, ok: true, item: result.data };
+}
+
+/** Update one of the caller's own portfolio items. */
+export async function updatePortfolioItem(
+  _prev: PortfolioActionState,
+  formData: FormData,
+): Promise<PortfolioActionState> {
+  const itemId = uuidSchema.safeParse(formData.get("itemId"));
+  if (!itemId.success) {
+    return { ...EMPTY_STATE, message: "Item not found." };
+  }
+
+  // zod strips the extra `itemId` key, so the same schema covers both modes.
+  const parsed = portfolioItemSchema.safeParse(
+    Object.fromEntries(formData.entries()),
+  );
+  if (!parsed.success) {
+    return { ...EMPTY_STATE, fieldErrors: fieldErrorsOf(parsed.error) };
+  }
+
+  const { user } = await requireCreator();
+
+  const result = await updateOwnPortfolioItem(user.id, itemId.data, {
     title: parsed.data.title.trim(),
     description: parsed.data.description ?? null,
     media_type: parsed.data.media_type,

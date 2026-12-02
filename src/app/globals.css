@@ -125,12 +125,13 @@
   html {
     @apply font-sans scroll-smooth;
     max-width: 100%;
-    overflow-x: clip;
   }
   body {
     @apply bg-background text-foreground;
     max-width: 100%;
     overflow-x: clip;
+    /* Long unbroken tokens (URLs, emails) must wrap on narrow screens. */
+    overflow-wrap: break-word;
     background-image:
       radial-gradient(
         circle at 8% -10%,
@@ -144,6 +145,15 @@
       );
     /* Fixed attachments repaint poorly on mobile browsers. */
     background-attachment: scroll;
+  }
+  img,
+  video {
+    max-width: 100%;
+  }
+  input,
+  select,
+  textarea {
+    max-width: 100%;
   }
   ::selection {
     background: color-mix(in srgb, var(--primary) 22%, transparent);
@@ -396,32 +406,34 @@ body::after {
 }
 
 /* A glass glint sweeps across buttons as the pointer passes over. */
-[data-slot="button"] {
-  position: relative;
-  overflow: hidden;
-  --fx-glint: color-mix(in srgb, var(--foreground) 12%, transparent);
-}
-[data-slot="button"][data-variant="default"] {
-  --fx-glint: color-mix(in srgb, var(--primary-foreground) 26%, transparent);
-}
-[data-slot="button"]::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    110deg,
-    transparent 34%,
-    var(--fx-glint) 50%,
-    transparent 66%
-  );
-  transform: translateX(-135%);
-  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
-}
-[data-slot="button"]:hover::after,
-[data-slot="button"]:focus-visible::after {
-  transform: translateX(135%);
+@layer base {
+  [data-slot="button"] {
+    position: relative;
+    overflow: hidden;
+    --fx-glint: color-mix(in srgb, var(--foreground) 12%, transparent);
+  }
+  [data-slot="button"][data-variant="default"] {
+    --fx-glint: color-mix(in srgb, var(--primary-foreground) 26%, transparent);
+  }
+  [data-slot="button"]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      110deg,
+      transparent 34%,
+      var(--fx-glint) 50%,
+      transparent 66%
+    );
+    transform: translateX(-135%);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-slot="button"]:hover::after,
+  [data-slot="button"]:focus-visible::after {
+    transform: translateX(135%);
+  }
 }
 
 /* Cards lift very slightly when hovered on a real pointer device. */

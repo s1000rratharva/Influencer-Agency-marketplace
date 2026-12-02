@@ -16,10 +16,10 @@ const PasswordInput = React.forwardRef<
   return (
     <div className="relative">
       <Input
+        {...props}
         ref={ref}
         type={visible ? "text" : "password"}
         className={cn("pr-10", className)}
-        {...props}
       />
       <button
         type="button"

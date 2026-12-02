@@ -28,6 +28,14 @@ function priceSummary(collaboration: ConversationCollaboration): {
     currency: campaign?.currency ?? collaboration.currency,
   };
 
+  // Direct outreach: no campaign budget to quote yet.
+  if (!campaign) {
+    return {
+      headline: "On request",
+      subline: "Direct conversation · price not agreed yet",
+    };
+  }
+
   if (budget.min !== null && budget.max !== null) {
     return {
       headline: formatMoneyRange(budget.min, budget.max, budget.currency),
@@ -51,7 +59,6 @@ function priceSummary(collaboration: ConversationCollaboration): {
     subline: "No budget shared · fixed price not agreed yet",
   };
 }
-
 function formatDueDate(value: string): string {
   return new Date(value).toLocaleDateString(undefined, {
     month: "long",
@@ -109,7 +116,7 @@ export function ThreadContextPanel({
           {collaboration.terms ? (
             <p className="text-xs text-muted-foreground">
               <span className="font-medium text-foreground">Terms: </span>
-              <span className="line-clamp-2">{collaboration.terms}</span>
+              <span className="wrap-anywhere line-clamp-2">{collaboration.terms}</span>
             </p>
           ) : null}
         </CardContent>
@@ -119,7 +126,7 @@ export function ThreadContextPanel({
         <CardHeader>
           <CardTitle className="flex items-center gap-2 text-sm">
             <TargetIcon className="size-4 text-primary" aria-hidden="true" />
-            Campaign goals
+            {campaign ? "Campaign goals" : "About this conversation"}
           </CardTitle>
         </CardHeader>
         <CardContent className="grid gap-2">
@@ -157,7 +164,7 @@ export function ThreadContextPanel({
             <p className="text-xs text-muted-foreground">
               {campaign
                 ? "The business hasn't shared goals for this campaign yet."
-                : "No campaign brief linked to this collaboration."}
+                : "Direct conversation — no campaign brief is linked."}
             </p>
           )}
         </CardContent>

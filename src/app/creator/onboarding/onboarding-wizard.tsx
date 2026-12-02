@@ -454,7 +454,7 @@ function ReviewStep({ values, profile, socialAccounts, onEdit }: ReviewStepProps
       <div className="mt-4">
         <ReviewSection title="Basics" editStep={1} onEdit={onEdit}>
           <p className="font-medium">{values.fullName || "—"}</p>
-          <p className="text-muted-foreground">
+          <p className="wrap-anywhere text-muted-foreground">
             @{values.username || "—"}
             {profile.email ? ` · ${profile.email}` : ""}
           </p>
@@ -498,7 +498,7 @@ function ReviewStep({ values, profile, socialAccounts, onEdit }: ReviewStepProps
             <ul className="grid gap-1">
               {socialAccounts.map((account) => (
                 <li key={account.id} className="flex items-center gap-2">
-                  <span className="capitalize">
+                  <span className="min-w-0 truncate capitalize">
                     {account.platform}: {account.username}
                   </span>
                   <Badge variant="outline" className="text-xs">

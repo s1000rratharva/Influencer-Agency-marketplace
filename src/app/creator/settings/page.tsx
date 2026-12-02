@@ -94,27 +94,26 @@ function SocialAccountsSection({
 }) {
   return (
     <div className="rounded-2xl border border-border bg-card shadow-[0_18px_40px_color-mix(in_srgb,var(--foreground)_5%,transparent)]">
-      <div className="flex items-center justify-between border-b px-4 py-3">
-        <div>
-          <h2 className="text-sm font-semibold">Social accounts</h2>
-          <p className="text-xs text-muted-foreground">
-            Linked accounts stay not verified until we confirm ownership.{" "}
-            <Link href="/creator/profile#verification" className="underline">
-              Request verification
-            </Link>
-          </p>
-        </div>
-        <AddSocialAccountForm />
+      <div className="border-b px-4 py-3">
+        <h2 className="text-sm font-semibold">Social accounts</h2>
+        <p className="text-xs text-muted-foreground">
+          Linked accounts stay not verified until we confirm ownership.{" "}
+          <Link href="/creator/profile#verification" className="underline">
+            Request verification
+          </Link>
+        </p>
       </div>
       <div className="px-4 py-4">
-        {accounts.length === 0 ? (
-          <p className="text-sm text-muted-foreground text-center py-4">
-            No accounts linked yet. Add one with the form at the top of this
-            card.
-          </p>
-        ) : (
-          <SocialAccountsList accounts={accounts} />
-        )}
+        <AddSocialAccountForm />
+        <div className="mt-5">
+          {accounts.length === 0 ? (
+            <p className="text-sm text-muted-foreground text-center py-4">
+              No accounts linked yet. Add one with the form above.
+            </p>
+          ) : (
+            <SocialAccountsList accounts={accounts} />
+          )}
+        </div>
       </div>
     </div>
   );

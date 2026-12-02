@@ -210,6 +210,9 @@ Open http://localhost:3000.
 
 - **Social accounts and portfolio:** creators can add/remove social accounts
   and manage portfolio items with validated URLs; both appear on the profile.
+  Publishing a portfolio item also makes the creator visible in the business
+  "Discover creators" browser, even if the onboarding wizard is unfinished;
+  completing onboarding is the other route into that directory.
 
 ## Implemented in Phase 6
 

@@ -19,6 +19,7 @@ vi.mock("@/(auth)/actions", () => ({
 
 import { LoginForm } from "@/app/(auth)/login/login-form";
 import { SignupForm } from "@/app/(auth)/signup/signup-form";
+import { PasswordInput } from "@/components/ui/password-input";
 
 describe("Google auth entry points", () => {
   beforeEach(() => {
@@ -52,5 +53,39 @@ describe("Google auth entry points", () => {
     });
     const googleForm = googleButton.closest("form");
     expect(googleForm?.querySelector('input[name="role"]')).toHaveValue("business");
+  });
+});
+
+describe("Password visibility toggle", () => {
+  it("reveals and hides the password in place", () => {
+    const { container } = render(<LoginForm />);
+
+    const password = container.querySelector<HTMLInputElement>(
+      'input[name="password"]',
+    );
+    expect(password).not.toBeNull();
+    expect(password?.type).toBe("password");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password?.type).toBe("text");
+    expect(
+      screen.getByRole("button", { name: "Hide password" }).querySelector("svg"),
+    ).toHaveClass("lucide-eye-off");
+
+    fireEvent.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(password?.type).toBe("password");
+    expect(
+      screen.getByRole("button", { name: "Show password" }).querySelector("svg"),
+    ).toHaveClass("lucide-eye");
+  });
+
+  it("keeps the toggle in control even when a type is supplied", () => {
+    const { container } = render(<PasswordInput type="password" />);
+    const password = container.querySelector<HTMLInputElement>("input");
+
+    expect(password?.type).toBe("password");
+
+    fireEvent.click(screen.getByRole("button", { name: "Show password" }));
+    expect(password?.type).toBe("text");
   });
 });

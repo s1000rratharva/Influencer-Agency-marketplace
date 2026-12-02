@@ -37,6 +37,8 @@ interface ThreadCollaboration {
   currency: string;
   terms: string | null;
   deadline: string | null;
+  campaign_id: string | null;
+  application_id: string | null;
   business_profiles: {
     company_name: string | null;
   } | null;
@@ -55,6 +57,7 @@ interface BusinessThreadCollaboration {
   terms: string | null;
   deadline: string | null;
   creator_profile_id: string;
+  campaign_id: string | null;
   application_id: string | null;
   campaign_applications: { status: string } | null;
   campaigns: ConversationCampaign | null;
@@ -68,6 +71,8 @@ function toThreadHeader(collaboration: ThreadCollaboration): ConversationDetail[
     currency: collaboration.currency,
     terms: collaboration.terms,
     deadline: collaboration.deadline,
+    campaign_id: collaboration.campaign_id,
+    application_id: collaboration.application_id,
     business: collaboration.business_profiles
       ? {
           company_name: collaboration.business_profiles.company_name,
@@ -151,6 +156,7 @@ export async function listCreatorConversations(
       `id, collaboration_id, created_at, updated_at,
       collaborations!inner (
         id, status, agreed_price, currency, terms, deadline,
+        campaign_id, application_id,
         business_profiles ( company_name ),
         ${CAMPAIGN_COLUMNS}
       )`,
@@ -196,6 +202,7 @@ export async function getCreatorConversation(
     .from("collaborations")
     .select(
       `id, status, agreed_price, currency, terms, deadline,
+      campaign_id, application_id,
       business_profiles ( company_name ),
       ${CAMPAIGN_COLUMNS}`,
     )
@@ -551,7 +558,7 @@ export async function getBusinessConversation(
     .from("collaborations")
     .select(
       `id, status, agreed_price, currency, terms, deadline, creator_profile_id,
-      application_id, campaign_applications ( status ),
+      campaign_id, application_id, campaign_applications ( status ),
       ${CAMPAIGN_COLUMNS}`,
     )
     .eq("id", data.collaboration_id)
@@ -577,6 +584,8 @@ export async function getBusinessConversation(
       applicationStatus:
         (row.campaign_applications?.status as ApplicationStatus | undefined) ??
         null,
+      campaign_id: row.campaign_id,
+      application_id: row.application_id,
       campaign: row.campaigns,
     },
   };
