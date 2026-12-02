@@ -127,8 +127,8 @@ export function ProfileEditForm({
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">
             Edit profile
           </h1>
@@ -138,7 +138,7 @@ export function ProfileEditForm({
         </div>
         <Link
           href="/creator/profile"
-          className="text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
+          className="shrink-0 text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
         >
           ← Back to profile
         </Link>

@@ -229,12 +229,12 @@ async function CreatorProfile() {
                   {socialAccounts.map((account) => (
                     <li
                       key={account.id}
-                      className="flex items-center justify-between gap-2"
+                      className="flex min-w-0 items-center justify-between gap-2"
                     >
-                      <span className="capitalize">
+                      <span className="min-w-0 break-all capitalize">
                         {account.platform}: {account.username}
                       </span>
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline" className="shrink-0 text-xs">
                         {account.verification_status}
                       </Badge>
                     </li>
