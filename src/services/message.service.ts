@@ -88,27 +88,52 @@ async function ownCollaborationIds(userId: string): Promise<string[]> {
   return data.map((row) => row.id);
 }
 
-/** All messages for the given threads, grouped by conversation id. */
-async function messagesForConversations(
+/**
+ * Latest message per conversation, keyed by conversation id.
+ * Uses DISTINCT ON via an RPC — fetches exactly one row per conversation
+ * instead of the full history.
+ */
+async function latestMessagePerConversation(
   supabase: SupabaseClient,
   conversationIds: string[],
-): Promise<Map<string, Message[]>> {
-  const grouped = new Map<string, Message[]>();
-  if (conversationIds.length === 0) return grouped;
+): Promise<Map<string, Message>> {
+  const result = new Map<string, Message>();
+  if (conversationIds.length === 0) return result;
 
-  const { data, error } = await supabase
-    .from("messages")
-    .select("*")
-    .in("conversation_id", conversationIds)
-    .order("created_at", { ascending: false });
+  const { data, error } = await supabase.rpc(
+    "latest_messages_for_conversations",
+    { p_conversation_ids: conversationIds },
+  );
 
-  if (error || !data) return grouped;
+  if (error || !data) return result;
   for (const message of data as Message[]) {
-    const list = grouped.get(message.conversation_id) ?? [];
-    list.push(message);
-    grouped.set(message.conversation_id, list);
+    result.set(message.conversation_id, message);
   }
-  return grouped;
+  return result;
+}
+
+/**
+ * Unread message count per conversation, keyed by conversation id.
+ * Uses GROUP BY via an RPC — counts only unread rows sent by the other party.
+ */
+async function unreadCountsPerConversation(
+  supabase: SupabaseClient,
+  conversationIds: string[],
+  viewerId: string,
+): Promise<Map<string, number>> {
+  const result = new Map<string, number>();
+  if (conversationIds.length === 0) return result;
+
+  const { data, error } = await supabase.rpc(
+    "unread_counts_for_conversations",
+    { p_conversation_ids: conversationIds, p_viewer_id: viewerId },
+  );
+
+  if (error || !data) return result;
+  for (const row of data as { conversation_id: string; unread_count: number }[]) {
+    result.set(row.conversation_id, Number(row.unread_count));
+  }
+  return result;
 }
 
 /** Creator inbox: one row per conversation with its latest message and
@@ -136,25 +161,21 @@ export async function listCreatorConversations(
   if (error || !data) return [];
 
   const rows = data as unknown as ConversationRow[];
-  const messagesByConversation = await messagesForConversations(
-    supabase,
-    rows.map((row) => row.id),
-  );
+  const conversationIds = rows.map((row) => row.id);
+  const [latestMessages, unreadCounts] = await Promise.all([
+    latestMessagePerConversation(supabase, conversationIds),
+    unreadCountsPerConversation(supabase, conversationIds, userId),
+  ]);
 
-  return rows.map((row) => {
-    const messages = messagesByConversation.get(row.id) ?? [];
-    return {
-      id: row.id,
-      collaboration_id: row.collaboration_id,
-      created_at: row.created_at,
-      updated_at: row.updated_at,
-      collaboration: row.collaborations ? toThreadHeader(row.collaborations) : null,
-      lastMessage: messages[0] ?? null,
-      unreadCount: messages.filter(
-        (message) => message.read_at === null && message.sender_profile_id !== userId,
-      ).length,
-    };
-  });
+  return rows.map((row) => ({
+    id: row.id,
+    collaboration_id: row.collaboration_id,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    collaboration: row.collaborations ? toThreadHeader(row.collaborations) : null,
+    lastMessage: latestMessages.get(row.id) ?? null,
+    unreadCount: unreadCounts.get(row.id) ?? 0,
+  }));
 }
 
 /** A single thread plus its creator-owned collaboration context. */
@@ -296,41 +317,19 @@ export async function markConversationRead(
 
 /** Unread messages across all of the creator's conversations (for the nav). */
 export async function countUnreadMessages(userId: string): Promise<number> {
-  const collaborationIds = await ownCollaborationIds(userId);
-  if (collaborationIds.length === 0) return 0;
-
   const supabase = await createClient();
-  const { data: conversations } = await supabase
-    .from("conversations")
-    .select("id")
-    .in("collaboration_id", collaborationIds);
-  if (!conversations?.length) return 0;
-
-  const { count, error } = await supabase
-    .from("messages")
-    .select("id", { count: "exact", head: true })
-    .in("conversation_id", conversations.map((row) => row.id))
-    .is("read_at", null)
-    .neq("sender_profile_id", userId);
-
+  const { data, error } = await supabase.rpc(
+    "count_unread_messages_for_creator",
+    { p_user_id: userId },
+  );
   if (error) return 0;
-  return count ?? 0;
+  return Number(data) ?? 0;
 }
 
 // ---------------------------------------------------------------------------
 // Business side. The same generic send/read functions above are used; only
 // the ownership lookups differ (business_profile_id = signed-in user).
 // ---------------------------------------------------------------------------
-
-async function ownBusinessCollaborationIds(userId: string): Promise<string[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("collaborations")
-    .select("id")
-    .eq("business_profile_id", userId);
-  if (error || !data) return [];
-  return data.map((row) => row.id);
-}
 
 type CampaignApplicationRow = {
   id: string;
@@ -394,10 +393,11 @@ export async function listBusinessMessageCampaigns(
         .in("collaboration_id", collaborationIds)).data ?? []) as MessageConversationRow[]
     : [];
 
-  const messagesByConversation = await messagesForConversations(
-    supabase,
-    conversationRows.map((row) => row.id),
-  );
+  const conversationIds = conversationRows.map((row) => row.id);
+  const [latestMessages, unreadCounts] = await Promise.all([
+    latestMessagePerConversation(supabase, conversationIds),
+    unreadCountsPerConversation(supabase, conversationIds, userId),
+  ]);
   const collaborationIdsByConversation = new Map(
     conversationRows.map((row) => [row.id, row.collaboration_id]),
   );
@@ -414,14 +414,20 @@ export async function listBusinessMessageCampaigns(
       return campaignCollaborations.some((item) => item.id === collaborationId);
     });
 
-    const messages = campaignConversations.flatMap(
-      (row) => messagesByConversation.get(row.id) ?? [],
-    );
-    messages.sort((a, b) => b.created_at.localeCompare(a.created_at));
-
     const activity = campaignConversations
       .map((row) => row.updated_at)
       .sort((a, b) => b.localeCompare(a));
+
+    // Pick the most-recent last message across this campaign's conversations.
+    const lastMessage = campaignConversations
+      .map((row) => latestMessages.get(row.id))
+      .filter((m): m is Message => m !== undefined)
+      .sort((a, b) => b.created_at.localeCompare(a.created_at))[0] ?? null;
+
+    const unreadCount = campaignConversations.reduce(
+      (sum, row) => sum + (unreadCounts.get(row.id) ?? 0),
+      0,
+    );
 
     return {
       id: campaign.id,
@@ -434,12 +440,9 @@ export async function listBusinessMessageCampaigns(
           row.status as (typeof MESSAGEABLE_APPLICATION_STATUSES)[number],
         ),
       ).length,
-      unreadCount: messages.filter(
-        (message) =>
-          message.read_at === null && message.sender_profile_id !== userId,
-      ).length,
+      unreadCount,
       lastActivityAt: activity[0] ?? null,
-      lastMessage: messages[0] ?? null,
+      lastMessage,
     };
   });
 }
@@ -486,11 +489,9 @@ export async function listCampaignApplicantConversations(
       []) as MessageConversationRow[]
     : [];
 
-  const [messagesByConversation, creators] = await Promise.all([
-    messagesForConversations(
-      supabase,
-      conversationRows.map((row) => row.id),
-    ),
+  const [latestMessages, unreadCounts, creators] = await Promise.all([
+    latestMessagePerConversation(supabase, conversationRows.map((row) => row.id)),
+    unreadCountsPerConversation(supabase, conversationRows.map((row) => row.id), userId),
     creatorSummaries(
       supabase,
       [...new Set(applications.map((row) => row.creator_profile_id))],
@@ -512,9 +513,6 @@ export async function listCampaignApplicantConversations(
     const conversation = collaboration
       ? (conversationByCollaboration.get(collaboration.id) ?? null)
       : null;
-    const messages = conversation
-      ? (messagesByConversation.get(conversation.id) ?? [])
-      : [];
     return {
       applicationId: application.id,
       campaignId: application.campaign_id,
@@ -528,11 +526,8 @@ export async function listCampaignApplicantConversations(
       collaborationStatus:
         (collaboration?.status as CollaborationStatus | undefined) ?? null,
       conversationId: conversation?.id ?? null,
-      lastMessage: messages[0] ?? null,
-      unreadCount: messages.filter(
-        (message) =>
-          message.read_at === null && message.sender_profile_id !== userId,
-      ).length,
+      lastMessage: conversation ? (latestMessages.get(conversation.id) ?? null) : null,
+      unreadCount: conversation ? (unreadCounts.get(conversation.id) ?? 0) : 0,
       updatedAt: conversation?.updated_at ?? null,
     };
   });
@@ -667,23 +662,11 @@ export async function getOrOpenApplicationConversation(
 
 /** Unread messages across all business-owned threads (for the nav). */
 export async function countUnreadBusinessMessages(userId: string): Promise<number> {
-  const collaborationIds = await ownBusinessCollaborationIds(userId);
-  if (collaborationIds.length === 0) return 0;
-
   const supabase = await createClient();
-  const { data: conversations } = await supabase
-    .from("conversations")
-    .select("id")
-    .in("collaboration_id", collaborationIds);
-  if (!conversations?.length) return 0;
-
-  const { count, error } = await supabase
-    .from("messages")
-    .select("id", { count: "exact", head: true })
-    .in("conversation_id", conversations.map((row) => row.id))
-    .is("read_at", null)
-    .neq("sender_profile_id", userId);
-
+  const { data, error } = await supabase.rpc(
+    "count_unread_messages_for_business",
+    { p_user_id: userId },
+  );
   if (error) return 0;
-  return count ?? 0;
+  return Number(data) ?? 0;
 }

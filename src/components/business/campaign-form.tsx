@@ -265,6 +265,27 @@ export function CampaignForm({
 
       <div className="grid gap-5 sm:grid-cols-3">
         <div className="grid gap-2">
+          <label htmlFor="creator_slots" className="text-sm font-medium">Creators you want to hire</label>
+          <Input
+            id="creator_slots"
+            name="creator_slots"
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={50}
+            defaultValue={defaultValues.creator_slots}
+            required
+          />
+          <FieldError messages={state.fieldErrors.creator_slots} />
+        </div>
+      </div>
+      <p className="text-xs text-muted-foreground">
+        How many creators you plan to select for this campaign — you can pick
+        up to this many and change it later.
+      </p>
+
+      <div className="grid gap-5 sm:grid-cols-3">
+        <div className="grid gap-2">
           <label htmlFor="budget_min" className="text-sm font-medium">Minimum budget</label>
           <Input id="budget_min" name="budget_min" inputMode="decimal" placeholder="500" defaultValue={defaultValues.budget_min} />
           <FieldError messages={state.fieldErrors.budget_min} />

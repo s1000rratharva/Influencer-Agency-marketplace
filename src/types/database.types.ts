@@ -175,6 +175,7 @@ export type Database = {
           category: string;
           collaboration_type: string;
           created_at: string;
+          creator_slots: number;
           currency: string;
           deliverables: string[];
           description: string;
@@ -198,6 +199,7 @@ export type Database = {
           category: string;
           collaboration_type: string;
           created_at?: string;
+          creator_slots?: number;
           currency?: string;
           deliverables?: string[];
           description: string;
@@ -220,6 +222,7 @@ export type Database = {
           category?: string;
           collaboration_type?: string;
           created_at?: string;
+          creator_slots?: number;
           currency?: string;
           deliverables?: string[];
           description?: string;

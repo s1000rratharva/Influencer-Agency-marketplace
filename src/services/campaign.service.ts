@@ -10,29 +10,6 @@ import type {
   CampaignWithBusiness,
 } from "@/types/campaign.types";
 
-/**
- * Published or active campaigns, newest first. These are the only
- * statuses visible to creators for discovery.
- */
-export async function listDiscoverableCampaigns(): Promise<Campaign[]> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("campaigns")
-    .select(
-      `*,
-      business_profiles (
-        company_name,
-        website,
-        industry
-      )`,
-    )
-    .in("status", ["published", "active"])
-    .order("created_at", { ascending: false });
-
-  if (error) return [];
-  return (data as Campaign[]) ?? [];
-}
-
 /** A single campaign by slug or legacy UUID, joined with its business. */
 export async function getCampaignByReference(
   reference: string,

@@ -115,33 +115,17 @@ function toBusinessCollaboration(
 
 /** Applications the business has finally selected. Only these collaborations
  *  belong in the collaborations tab; the others are still negotiations. */
-async function finalizedApplicationIds(
-  supabase: SupabaseClient,
-  userId: string,
-): Promise<string[]> {
-  const { data, error } = await supabase
-    .from("campaign_applications")
-    .select("id, campaigns!inner ( business_profile_id )")
-    .eq("status", "finalized")
-    .eq("campaigns.business_profile_id", userId);
-
-  if (error || !data) return [];
-  return (data as unknown as { id: string }[]).map((row) => row.id);
-}
 
 /** Finalized collaborations owned by the business, newest first. */
 export async function listBusinessCollaborations(
   userId: string,
 ): Promise<BusinessCollaboration[]> {
   const supabase = await createClient();
-  const applicationIds = await finalizedApplicationIds(supabase, userId);
-  if (applicationIds.length === 0) return [];
-
   const { data, error } = await supabase
     .from("collaborations")
-    .select(`*, campaigns ( id, title )`)
+    .select(`*, campaigns ( id, title ), campaign_applications!inner ( status )`)
     .eq("business_profile_id", userId)
-    .in("application_id", applicationIds)
+    .eq("campaign_applications.status", "finalized")
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
@@ -190,14 +174,11 @@ export async function countBusinessCollaborations(
   userId: string,
 ): Promise<number> {
   const supabase = await createClient();
-  const applicationIds = await finalizedApplicationIds(supabase, userId);
-  if (applicationIds.length === 0) return 0;
-
   const { count, error } = await supabase
     .from("collaborations")
-    .select("id", { count: "exact", head: true })
+    .select("id, campaign_applications!inner ( status )", { count: "exact", head: true })
     .eq("business_profile_id", userId)
-    .in("application_id", applicationIds);
+    .eq("campaign_applications.status", "finalized");
 
   if (error) return 0;
   return count ?? 0;

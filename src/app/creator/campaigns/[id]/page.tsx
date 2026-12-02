@@ -157,6 +157,12 @@ function CampaignView({
                 }
               />
               <Detail
+                label="Creators wanted"
+                value={`Hiring ${campaign.creator_slots} creator${
+                  campaign.creator_slots === 1 ? "" : "s"
+                }`}
+              />
+              <Detail
                 label="Deadline"
                 value={
                   campaign.application_deadline

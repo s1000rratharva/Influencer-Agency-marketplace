@@ -56,19 +56,6 @@ function toCollaboration(row: CollaborationRow): Collaboration {
   };
 }
 
-/** Map conversation ids onto collaborations for list views. */
-async function conversationIdsFor(
-  collaborationIds: string[],
-): Promise<Map<string, string>> {
-  if (collaborationIds.length === 0) return new Map();
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("conversations")
-    .select("id, collaboration_id")
-    .in("collaboration_id", collaborationIds);
-  if (error || !data) return new Map();
-  return new Map(data.map((row) => [row.collaboration_id, row.id]));
-}
 
 /** The signed-in creator's collaborations, newest first. */
 export async function listOwnCollaborations(
@@ -80,18 +67,22 @@ export async function listOwnCollaborations(
     .select(
       `*,
       business_profiles ( company_name, industry ),
-      campaigns ( id, title )`,
+      campaigns ( id, title ),
+      conversations ( id )`,
     )
     .eq("creator_profile_id", userId)
     .order("created_at", { ascending: false });
 
   if (error || !data) return [];
 
-  const rows = data as unknown as CollaborationRow[];
-  const conversations = await conversationIdsFor(rows.map((row) => row.id));
+  type CollaborationRowWithConversation = CollaborationRow & {
+    conversations: { id: string }[] | null;
+  };
+
+  const rows = data as unknown as CollaborationRowWithConversation[];
 
   return rows.map((row) => {
-    const { business_profiles, campaigns, ...collaboration } = row;
+    const { business_profiles, campaigns, conversations, ...collaboration } = row;
     return {
       ...collaboration,
       deliverables: parseDeliverables(row.deliverables),
@@ -100,10 +91,10 @@ export async function listOwnCollaborations(
         ? {
             profile_id: collaboration.business_profile_id,
             company_name: business_profiles.company_name,
-                      }
+          }
         : null,
       campaign: campaigns,
-      conversation_id: conversations.get(row.id) ?? null,
+      conversation_id: conversations?.[0]?.id ?? null,
     };
   });
 }
@@ -119,7 +110,8 @@ export async function getCollaborationForCreator(
     .select(
       `*,
       business_profiles ( company_name, industry ),
-      campaigns ( id, title )`,
+      campaigns ( id, title ),
+      conversations ( id )`,
     )
     .eq("id", collaborationId)
     .eq("creator_profile_id", userId)
@@ -127,9 +119,10 @@ export async function getCollaborationForCreator(
 
   if (error || !data) return null;
 
-  const row = data as unknown as CollaborationRow;
-  const { business_profiles, campaigns, ...collaboration } = row;
-  const conversations = await conversationIdsFor([row.id]);
+  type DetailRow = CollaborationRow & { conversations: { id: string }[] | null };
+  const row = data as unknown as DetailRow;
+  const { business_profiles, campaigns, conversations, ...collaboration } = row;
+  const conversationId = conversations?.[0]?.id ?? null;
 
   return {
     ...collaboration,
@@ -139,11 +132,11 @@ export async function getCollaborationForCreator(
       ? {
           profile_id: collaboration.business_profile_id,
           company_name: business_profiles.company_name,
-                  }
+        }
       : null,
     campaign: campaigns,
-    conversation_id: conversations.get(row.id) ?? null,
-    conversationId: conversations.get(row.id) ?? null,
+    conversation_id: conversationId,
+    conversationId,
   };
 }
 
