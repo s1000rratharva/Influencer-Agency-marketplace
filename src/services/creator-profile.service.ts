@@ -1,5 +1,7 @@
 import "server-only";
 
+import { cache } from "react";
+
 import { createClient } from "@/lib/supabase/server";
 import type { CreatorProfile } from "@/types/creator.types";
 import type { ServiceResult } from "./profile.service";
@@ -19,20 +21,20 @@ export type CreatorProfilePatch = Partial<
   >
 >;
 
-/** The caller's own creator profile, or null. */
-export async function getOwnCreatorProfile(
-  userId: string,
-): Promise<CreatorProfile | null> {
-  const supabase = await createClient();
-  const { data, error } = await supabase
-    .from("creator_profiles")
-    .select("*")
-    .eq("profile_id", userId)
-    .maybeSingle();
+/** The caller's own creator profile, or null. Memoized per render. */
+export const getOwnCreatorProfile = cache(
+  async (userId: string): Promise<CreatorProfile | null> => {
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("creator_profiles")
+      .select("*")
+      .eq("profile_id", userId)
+      .maybeSingle();
 
-  if (error) return null;
-  return (data as CreatorProfile | null) ?? null;
-}
+    if (error) return null;
+    return (data as CreatorProfile | null) ?? null;
+  },
+);
 
 /** Update the caller's own creator profile (owner-only via RLS). */
 export async function updateOwnCreatorProfile(
