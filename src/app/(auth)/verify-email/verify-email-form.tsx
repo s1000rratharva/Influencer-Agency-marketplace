@@ -36,7 +36,7 @@ export function VerifyEmailForm() {
         {email ? (
           <>
             We sent a confirmation link to{" "}
-            <span className="font-medium text-foreground">{email}</span>.
+            <span className="wrap-anywhere font-medium text-foreground">{email}</span>.
           </>
         ) : (
           "We sent a confirmation link to your email address."

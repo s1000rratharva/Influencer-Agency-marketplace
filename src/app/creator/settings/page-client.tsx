@@ -1,7 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useTransition } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useRef,
+  useTransition,
+} from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -104,7 +110,9 @@ function DeleteSocialAccountForm({
     if (!window.confirm("Remove this social account from your profile?")) return;
     const formData = new FormData();
     formData.append("accountId", accountId);
-    deleteAction(formData);
+    startTransition(() => {
+      deleteAction(formData);
+    });
   }
 
   return (
@@ -221,7 +229,7 @@ export function AddSocialAccountForm() {
   }
 
   return (
-    <div className="mt-4">
+    <div>
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}

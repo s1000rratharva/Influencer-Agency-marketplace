@@ -20,6 +20,26 @@ export async function listOwnSocialAccounts(
 }
 
 /**
+ * Another creator's linked accounts — public display data (RLS
+ * `social_accounts_select` allows it), ordered by audience size so the
+ * biggest platforms lead. Used on the business-facing portfolio page.
+ */
+export async function listPublicSocialAccounts(
+  profileId: string,
+): Promise<SocialAccount[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("social_accounts")
+    .select("*")
+    .eq("profile_id", profileId)
+    .order("follower_count", { ascending: false })
+    .order("created_at", { ascending: false });
+
+  if (error) return [];
+  return (data as SocialAccount[]) ?? [];
+}
+
+/**
  * Link a social account to the caller's profile. Only the owner can
  * insert (RLS), and the row always starts as 'unverified' — the
  * verification columns are never sent from the client.

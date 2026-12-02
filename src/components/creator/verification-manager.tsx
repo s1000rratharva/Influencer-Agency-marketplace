@@ -267,7 +267,7 @@ function ClaimsCard({ claims }: { claims: VerificationWithSocial[] }) {
                       {claim.evidence_path ? " · evidence attached" : ""}
                     </p>
                     {claim.review_notes ? (
-                      <p className="mt-1 text-xs text-muted-foreground">
+                      <p className="mt-1 break-words text-xs text-muted-foreground">
                         Reviewer note: {claim.review_notes}
                       </p>
                     ) : null}

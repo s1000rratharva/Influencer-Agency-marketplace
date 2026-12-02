@@ -153,6 +153,10 @@ export interface ConversationCollaboration {
   terms: string | null;
   deadline: string | null;
   campaign: ConversationCampaign | null;
+  /** Both null means a direct outreach thread: the business approached the
+   *  creator from Discover creators without a campaign or application. */
+  campaign_id: string | null;
+  application_id: string | null;
 }
 
 /** Conversation thread header shown to the creator. */

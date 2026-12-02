@@ -75,6 +75,11 @@ function ThreadView({
   const canNegotiate = ["negotiating", "agreement_pending"].includes(
     detail.collaboration.status,
   );
+  // A thread the business started from Discover creators: no campaign or
+  // application is attached to it.
+  const isDirect =
+    detail.collaboration.campaign_id === null &&
+    detail.collaboration.application_id === null;
 
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
@@ -115,8 +120,9 @@ function ThreadView({
             <CardHeader>
               <CardTitle>Not interested?</CardTitle>
               <CardDescription>
-                Declining closes this negotiation and returns the application
-                to the business.
+                {isDirect
+                  ? "Declining closes this conversation with the business."
+                  : "Declining closes this negotiation and returns the application to the business."}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -132,14 +138,16 @@ function ThreadView({
         initialMessages={messages}
       />
 
-      <p className="mt-4 text-center text-xs text-muted-foreground">
-        <Link
-          href={`/creator/collaborations/${detail.collaboration.id}`}
-          className="hover:text-foreground hover:underline"
-        >
-          View collaboration details
-        </Link>
-      </p>
+      {isDirect ? null : (
+        <p className="mt-4 text-center text-xs text-muted-foreground">
+          <Link
+            href={`/creator/collaborations/${detail.collaboration.id}`}
+            className="hover:text-foreground hover:underline"
+          >
+            View collaboration details
+          </Link>
+        </p>
+      )}
     </div>
   );
 }

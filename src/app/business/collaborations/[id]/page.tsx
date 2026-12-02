@@ -257,7 +257,7 @@ function Detail({ label, value }: { label: string; value: string }) {
   return (
     <div className="grid gap-1">
       <span className="font-medium">{label}</span>
-      <span className="whitespace-pre-wrap text-muted-foreground">{value}</span>
+      <span className="whitespace-pre-wrap break-words text-muted-foreground">{value}</span>
     </div>
   );
 }

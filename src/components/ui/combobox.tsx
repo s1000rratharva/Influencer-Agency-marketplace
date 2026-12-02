@@ -165,7 +165,7 @@ export function Combobox({
             placeholder={searchPlaceholder}
             aria-label={searchPlaceholder}
             autoComplete="off"
-            className="h-11 w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-muted-foreground"
+            className="h-11 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground md:text-sm"
           />
         </div>
 

@@ -377,7 +377,7 @@ function CampaignApplicationsSkeleton() {
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8" aria-hidden>
       <Skeleton className="h-8 w-72" />
-      <Skeleton className="mt-6 h-10 w-96" />
+      <Skeleton className="mt-6 h-10 w-full max-w-96" />
       <Skeleton className="mt-8 h-96" />
     </div>
   );

@@ -67,7 +67,7 @@ async function CreatorProfile() {
       <div className="mt-8 grid gap-6 md:grid-cols-12">
         {/* Left column: avatar + basics */}
         <div className="md:col-span-4 flex flex-col gap-6">
-          <Card className="flex flex-col items-center gap-4 p-6">
+          <Card className="flex flex-col items-center gap-4 p-6 text-center">
             <div className="relative flex items-center justify-center size-24">
               {profile.avatar_url ? (
                 <Image
@@ -87,12 +87,18 @@ async function CreatorProfile() {
                 </div>
               )}
             </div>
-            <h2 className="text-lg font-semibold">{displayName}</h2>
+            <h2 className="w-full min-w-0 wrap-anywhere text-lg font-semibold">
+              {displayName}
+            </h2>
             {profile.username && (
-              <p className="text-sm text-muted-foreground">@{profile.username}</p>
+              <p className="w-full min-w-0 wrap-anywhere text-sm text-muted-foreground">
+                @{profile.username}
+              </p>
             )}
             {profile.email && (
-              <p className="text-xs text-muted-foreground">{profile.email}</p>
+              <p className="w-full min-w-0 wrap-anywhere text-xs text-muted-foreground">
+                {profile.email}
+              </p>
             )}
           </Card>
 
@@ -232,6 +238,7 @@ async function CreatorProfile() {
                       className="flex min-w-0 items-center justify-between gap-2"
                     >
                       <span className="min-w-0 break-all capitalize">
+                      <span className="min-w-0 truncate capitalize">
                         {account.platform}: {account.username}
                       </span>
                       <Badge variant="outline" className="shrink-0 text-xs">

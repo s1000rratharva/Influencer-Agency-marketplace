@@ -235,7 +235,7 @@ export function NotificationList({
                       {formatTimestamp(notification.created_at)}
                     </span>
                   </div>
-                  <p className="mt-0.5 text-sm font-medium">{notification.title}</p>
+                  <p className="mt-0.5 break-words text-sm font-medium">{notification.title}</p>
                   {body ? (
                     <p className="mt-0.5 whitespace-pre-wrap break-words text-sm text-muted-foreground">
                       {body}
