@@ -28,7 +28,7 @@ import {
   applicationStatusLabel,
   applicationStatusesForFilter,
   campaignStatusLabel,
-  label,
+  nicheLabel,
   SIMPLE_APPLICATION_FILTERS,
   simpleApplicationStatus,
 } from "@/lib/labels";
@@ -115,6 +115,10 @@ async function CampaignApplicationsLoader({
     statusFilter !== "all" || nicheFilter !== "all" || sort !== "newest";
   const campaignFinished =
     campaign.status === "completed" || campaign.status === "closed";
+  const creatorGoal = Math.max(campaign.creator_slots, 1);
+  const selectedCount = applications.filter(
+    (application) => application.status === "finalized",
+  ).length;
 
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-8">
@@ -170,6 +174,38 @@ async function CampaignApplicationsLoader({
           </CardDescription>
         </CardHeader>
         <CardContent>
+          <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-muted px-3 py-2.5 text-sm">
+            <span className="font-medium">
+              Hiring goal: {creatorGoal} creator{creatorGoal === 1 ? "" : "s"}
+            </span>
+            <span className="text-muted-foreground">
+              {selectedCount} of {creatorGoal} selected
+            </span>
+            <div
+              className="h-1.5 min-w-24 flex-1 overflow-hidden rounded-full bg-border"
+              role="progressbar"
+              aria-valuenow={selectedCount}
+              aria-valuemin={0}
+              aria-valuemax={creatorGoal}
+              aria-label="Creators selected toward the hiring goal"
+            >
+              <div
+                className="h-full rounded-full bg-primary transition-all"
+                style={{
+                  width: `${Math.min(
+                    100,
+                    Math.round((selectedCount / creatorGoal) * 100),
+                  )}%`,
+                }}
+              />
+            </div>
+            {selectedCount >= creatorGoal ? (
+              <Badge variant="default" className="text-[11px]">
+                Goal reached
+              </Badge>
+            ) : null}
+          </div>
+
           {applications.length > 0 ? (
             <form method="get" className="mb-6 flex flex-wrap items-end gap-3">
               <div className="grid gap-1">
@@ -300,7 +336,7 @@ function ApplicationRow({
           <div className="mt-2 flex flex-wrap gap-1">
             {(application.creator?.niches ?? []).slice(0, 4).map((niche) => (
               <Badge key={niche} variant="secondary" className="text-[10px]">
-                {label(niche)}
+                {nicheLabel(niche, application.creator?.custom_niche)}
               </Badge>
             ))}
           </div>

@@ -89,31 +89,34 @@ export const NICHE_OPTIONS = [
 ] as const;
 export type Niche = (typeof NICHE_OPTIONS)[number];
 
+/**
+ * Languages spoken in India (the 22 scheduled languages plus English),
+ * so creators only pick languages their audience actually uses.
+ */
 export const LANGUAGE_OPTIONS = [
   "english",
   "hindi",
-  "spanish",
-  "french",
-  "german",
-  "portuguese",
-  "italian",
-  "dutch",
-  "russian",
-  "chinese",
-  "japanese",
-  "korean",
-  "arabic",
-  "turkish",
+  "assamese",
   "bengali",
+  "bodo",
+  "dogri",
+  "gujarati",
+  "kannada",
+  "kashmiri",
+  "konkani",
+  "maithili",
+  "malayalam",
+  "manipuri",
+  "marathi",
+  "nepali",
+  "odia",
+  "punjabi",
+  "sanskrit",
+  "santali",
+  "sindhi",
   "tamil",
   "telugu",
-  "marathi",
-  "punjabi",
   "urdu",
-  "indonesian",
-  "vietnamese",
-  "thai",
-  "swahili",
   "other",
 ] as const;
 export type Language = (typeof LANGUAGE_OPTIONS)[number];
@@ -167,6 +170,8 @@ export interface CreatorProfile {
   profile_id: string;
   bio: string | null;
   niches: string[];
+  /** Free-text label saved when the creator picks the "other" niche. */
+  custom_niche: string | null;
   languages: string[];
   content_types: string[];
   collaboration_preferences: string[];
@@ -263,6 +268,7 @@ export interface CreatorDirectoryEntry {
   state: string | null;
   bio: string | null;
   niches: string[];
+  custom_niche: string | null;
   languages: string[];
   content_types: string[];
   collaboration_preferences: string[];

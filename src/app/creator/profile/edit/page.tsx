@@ -3,6 +3,7 @@ import { Suspense } from "react";
 
 import { requireCreator } from "@/lib/auth/session";
 import { getOwnCreatorNiches } from "@/services/creator-niche.service";
+import { getOwnCreatorProfile } from "@/services/creator-profile.service";
 import { ProfileEditForm } from "./profile-edit-form";
 import type { ProfileEditValues } from "@/lib/validations/profile";
 
@@ -27,7 +28,10 @@ export default function ProfileEditPage() {
 async function ProfileEditLoader() {
   await connection();
   const { user, profile } = await requireCreator();
-  const { primary, niches } = await getOwnCreatorNiches(user.id);
+  const [{ primary, niches }, creatorProfile] = await Promise.all([
+    getOwnCreatorNiches(user.id),
+    getOwnCreatorProfile(user.id),
+  ]);
 
   return (
     <ProfileEditForm
@@ -40,6 +44,7 @@ async function ProfileEditLoader() {
         phone: profile.phone ?? "",
         niches,
         primaryNiche: primary as ProfileEditValues["primaryNiche"],
+        customNiche: creatorProfile?.custom_niche ?? "",
       }}
     />
   );

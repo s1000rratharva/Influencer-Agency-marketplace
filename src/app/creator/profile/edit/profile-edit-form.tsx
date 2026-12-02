@@ -30,7 +30,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { NICHE_OPTIONS } from "@/types/creator.types";
-import { label as labelFor } from "@/lib/labels";
+import { label as labelFor, nicheLabel } from "@/lib/labels";
 import { cn } from "cn";
 import {
   Form,
@@ -66,6 +66,8 @@ export function ProfileEditForm({
   const selectedState = useWatch({ control: form.control, name: "state" });
   const niches = useWatch({ control: form.control, name: "niches" });
   const currentPrimary = useWatch({ control: form.control, name: "primaryNiche" });
+  const customNiche = useWatch({ control: form.control, name: "customNiche" });
+  const hasOther = niches.includes("other");
   const cityOptions = useMemo(
     () => citiesForState(selectedState),
     [selectedState],
@@ -115,6 +117,7 @@ export function ProfileEditForm({
       formData.append("state", values.state ?? "");
       formData.append("phone", values.phone ?? "");
       formData.append("primaryNiche", values.primaryNiche);
+      formData.append("customNiche", values.customNiche);
       for (const niche of values.niches) {
         formData.append("niches", niche);
       }
@@ -124,8 +127,8 @@ export function ProfileEditForm({
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8">
-      <div className="flex items-center justify-between gap-4">
-        <div>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
           <h1 className="text-2xl font-semibold tracking-tight">
             Edit profile
           </h1>
@@ -135,7 +138,7 @@ export function ProfileEditForm({
         </div>
         <Link
           href="/creator/profile"
-          className="text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
+          className="shrink-0 text-sm text-muted-foreground hover:text-foreground hover:underline underline-offset-4"
         >
           ← Back to profile
         </Link>
@@ -351,6 +354,31 @@ export function ProfileEditForm({
                 )}
               />
 
+              {hasOther ? (
+                <FormField
+                  control={form.control}
+                  name="customNiche"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Your niche</FormLabel>
+                      <FormControl>
+                        <Input
+                          placeholder="e.g. Pet care, Home brewing, Crochet"
+                          maxLength={80}
+                          {...field}
+                          value={field.value ?? ""}
+                        />
+                      </FormControl>
+                      <FormDescription>
+                        Write the topic that best describes your content. This is
+                        saved with your profile.
+                      </FormDescription>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              ) : null}
+
               <FormField
                 control={form.control}
                 name="primaryNiche"
@@ -373,7 +401,7 @@ export function ProfileEditForm({
                       <SelectContent>
                         {niches.map((slug) => (
                           <SelectItem key={slug} value={slug}>
-                            {labelFor(slug)}
+                            {nicheLabel(slug, customNiche)}
                           </SelectItem>
                         ))}
                       </SelectContent>

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { requireCreator } from "@/lib/auth/session";
+import { nicheLabel } from "@/lib/labels";
 import { getOwnCreatorProfile } from "@/services/creator-profile.service";
 import { listOwnSocialAccounts } from "@/services/social-account.service";
 import {
@@ -55,9 +56,7 @@ async function CreatorProfile() {
   return (
     <div className="mx-auto w-full max-w-4xl px-4 py-8">
       <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold tracking-tight">
-          My profile
-        </h1>
+        <h1 className="text-2xl font-semibold tracking-tight">My profile</h1>
         <p className="text-sm text-muted-foreground">
           Your public profile is what businesses see when they discover you.
         </p>
@@ -81,8 +80,9 @@ async function CreatorProfile() {
                 <div className="flex items-center justify-center size-24 rounded-full bg-muted">
                   <span className="text-sm font-medium">
                     {profile.full_name?.charAt(0) ||
-                    profile.username?.charAt(0) ||
-                    user.email.charAt(0)}</span>
+                      profile.username?.charAt(0) ||
+                      user.email.charAt(0)}
+                  </span>
                 </div>
               )}
             </div>
@@ -130,9 +130,7 @@ async function CreatorProfile() {
                 {profile.phone ? (
                   <span className="text-foreground">{profile.phone}</span>
                 ) : (
-                  <span className="text-muted-foreground">
-                    No phone added
-                  </span>
+                  <span className="text-muted-foreground">No phone added</span>
                 )}
               </p>
             </CardContent>
@@ -171,8 +169,12 @@ async function CreatorProfile() {
                     <span className="text-muted-foreground">—</span>
                   ) : (
                     creatorProfile.niches.map((niche) => (
-                      <Badge key={niche} variant="secondary" className="capitalize">
-                        {niche.replace(/_/g, " ")}
+                      <Badge
+                        key={niche}
+                        variant="secondary"
+                        className="capitalize"
+                      >
+                        {nicheLabel(niche, creatorProfile.custom_niche)}
                       </Badge>
                     ))
                   )}
@@ -207,7 +209,11 @@ async function CreatorProfile() {
                     <span className="text-muted-foreground">—</span>
                   ) : (
                     creatorProfile.collaboration_preferences.map((pref) => (
-                      <Badge key={pref} variant="secondary" className="capitalize">
+                      <Badge
+                        key={pref}
+                        variant="secondary"
+                        className="capitalize"
+                      >
                         {pref.replace(/_/g, " ")}
                       </Badge>
                     ))
@@ -234,12 +240,12 @@ async function CreatorProfile() {
                   {socialAccounts.map((account) => (
                     <li
                       key={account.id}
-                      className="flex items-center justify-between gap-2"
+                      className="flex min-w-0 items-center justify-between gap-2"
                     >
                       <span className="min-w-0 truncate capitalize">
                         {account.platform}: {account.username}
                       </span>
-                      <Badge variant="outline" className="text-xs">
+                      <Badge variant="outline" className="shrink-0 text-xs">
                         {account.verification_status}
                       </Badge>
                     </li>
@@ -270,8 +276,17 @@ async function CreatorProfile() {
                   <dt className="text-xs font-medium text-muted-foreground">
                     Onboarding
                   </dt>
-                  <dd className={["text-foreground", creatorProfile.onboarding_completed ? "text-primary" : "text-muted-foreground"].join(" ")}>
-                    {creatorProfile.onboarding_completed ? "Complete" : "In progress"}
+                  <dd
+                    className={[
+                      "text-foreground",
+                      creatorProfile.onboarding_completed
+                        ? "text-primary"
+                        : "text-muted-foreground",
+                    ].join(" ")}
+                  >
+                    {creatorProfile.onboarding_completed
+                      ? "Complete"
+                      : "In progress"}
                   </dd>
                 </div>
               </dl>

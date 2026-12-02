@@ -175,6 +175,7 @@ export type Database = {
           category: string;
           collaboration_type: string;
           created_at: string;
+          creator_slots: number;
           currency: string;
           deliverables: string[];
           description: string;
@@ -198,6 +199,7 @@ export type Database = {
           category: string;
           collaboration_type: string;
           created_at?: string;
+          creator_slots?: number;
           currency?: string;
           deliverables?: string[];
           description: string;
@@ -220,6 +222,7 @@ export type Database = {
           category?: string;
           collaboration_type?: string;
           created_at?: string;
+          creator_slots?: number;
           currency?: string;
           deliverables?: string[];
           description?: string;
@@ -421,6 +424,7 @@ export type Database = {
           collaboration_preferences: string[];
           content_types: string[];
           created_at: string;
+          custom_niche: string | null;
           languages: string[];
           niches: string[];
           onboarding_completed: boolean;
@@ -434,6 +438,7 @@ export type Database = {
           collaboration_preferences?: string[];
           content_types?: string[];
           created_at?: string;
+          custom_niche?: string | null;
           languages?: string[];
           niches?: string[];
           onboarding_completed?: boolean;
@@ -446,6 +451,7 @@ export type Database = {
           collaboration_preferences?: string[];
           content_types?: string[];
           created_at?: string;
+          custom_niche?: string | null;
           languages?: string[];
           niches?: string[];
           onboarding_completed?: boolean;
@@ -975,6 +981,7 @@ export type Database = {
           collaboration_preferences: string[];
           content_types: string[];
           created_at: string;
+          custom_niche: string | null;
           full_name: string | null;
           languages: string[];
           niches: string[];

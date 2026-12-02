@@ -85,17 +85,11 @@ async function syncCampaignNiches(
 
 /** Total applications across every campaign owned by the business. */
 export async function countBusinessApplications(userId: string): Promise<number> {
-  const campaigns = await listBusinessCampaigns(userId);
-  if (campaigns.length === 0) return 0;
-
   const supabase = await createClient();
   const { count, error } = await supabase
     .from("campaign_applications")
-    .select("id", { count: "exact", head: true })
-    .in(
-      "campaign_id",
-      campaigns.map((campaign) => campaign.id),
-    );
+    .select("id, campaigns!inner ( business_profile_id )", { count: "exact", head: true })
+    .eq("campaigns.business_profile_id", userId);
 
   if (error) return 0;
   return count ?? 0;
@@ -117,6 +111,7 @@ export async function createBusinessCampaign(
       category: values.category,
       platforms: values.platforms,
       collaboration_type: values.collaboration_type,
+      creator_slots: values.creator_slots,
       budget_min: values.budget_min,
       budget_max: values.budget_max,
       currency: values.currency,
@@ -167,6 +162,7 @@ export async function updateBusinessCampaign(
       category: values.category,
       platforms: values.platforms,
       collaboration_type: values.collaboration_type,
+      creator_slots: values.creator_slots,
       budget_min: values.budget_min,
       budget_max: values.budget_max,
       currency: values.currency,

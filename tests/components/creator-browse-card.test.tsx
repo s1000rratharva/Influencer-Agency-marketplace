@@ -16,6 +16,7 @@ function creator(
     state: "MH",
     bio: "Beauty creator making short-form videos.",
     niches: ["beauty", "fashion", "home_decor", "food"],
+    custom_niche: null,
     languages: ["english", "hindi"],
     content_types: ["reels"],
     collaboration_preferences: ["paid"],

@@ -83,6 +83,8 @@ export interface Campaign {
   image_public_id: string | null;
   image_alt: string | null;
   status: CampaignStatus;
+  /** How many creators the business wants to hire for this campaign. */
+  creator_slots: number;
   created_at: string;
   updated_at: string;
 }

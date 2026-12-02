@@ -90,6 +90,17 @@ const campaignBaseSchema = z.object({
   collaboration_type: z.enum(COLLABORATION_TYPES, {
     error: "Choose a collaboration type.",
   }),
+  creator_slots: z
+    .string()
+    .trim()
+    .default("1")
+    .refine((value) => /^\d+$/.test(value), {
+      error: "Enter how many creators you want to hire (1-50).",
+    })
+    .transform((value) => Number(value))
+    .refine((value) => value >= 1 && value <= 50, {
+      error: "You can hire between 1 and 50 creators.",
+    }),
   budget_min: budgetSchema,
   budget_max: budgetSchema,
   currency: currencySchema,

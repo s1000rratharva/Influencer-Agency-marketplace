@@ -17,51 +17,53 @@ import type { CreatorDirectoryEntry } from "@/types/creator.types";
 import type { ServiceResult } from "./profile.service";
 
 const CREATOR_COLUMNS =
-  "profile_id, full_name, username, avatar_url, city, state, niches";
+  "profile_id, full_name, username, avatar_url, city, state, niches, custom_niche";
+
+/** Columns fetched for each application row — explicit to avoid select("*"). */
+const APPLICATION_COLUMNS =
+  `id, campaign_id, creator_profile_id, proposal, why_suitable,
+   expected_price, currency, status, created_at, updated_at,
+   campaigns!inner ( id, slug, title, status ),
+   creator_directory ( ${CREATOR_COLUMNS} )`;
 
 type ApplicationRow = Omit<BusinessApplication, "campaign" | "creator"> & {
   campaigns: { id: string; slug: string; title: string; status: string } | null;
+  creator_directory: Pick<
+    CreatorDirectoryEntry,
+    | "profile_id"
+    | "full_name"
+    | "username"
+    | "avatar_url"
+    | "city"
+    | "state"
+    | "niches"
+    | "custom_niche"
+  > | null;
 };
 
 type DashboardApplicationRow = Pick<BusinessApplication, "campaign_id">;
 
-/** Public-safe creator summaries for the supplied profile IDs. */
-async function creatorSummaries(
-  supabase: Awaited<ReturnType<typeof createClient>>,
-  creatorIds: string[],
-): Promise<Map<string, BusinessCreator>> {
-  if (creatorIds.length === 0) return new Map();
-  const { data, error } = await supabase
-    .from("creator_directory")
-    .select(CREATOR_COLUMNS)
-    .in("profile_id", creatorIds);
-  if (error || !data) return new Map();
-
-  const entries = data as unknown as Pick<
-    CreatorDirectoryEntry,
-    "profile_id" | "full_name" | "username" | "avatar_url" | "city" | "state" | "niches"
-  >[];
-  return new Map(
-    entries.map((entry) => [
-      entry.profile_id,
-      {
-        profile_id: entry.profile_id,
-        full_name: entry.full_name,
-        username: entry.username,
-        avatar_url: entry.avatar_url,
-        city: entry.city,
-        state: entry.state,
-        niches: entry.niches ?? [],
-      },
-    ]),
-  );
-}
 
 function toBusinessApplication(
   row: ApplicationRow,
   creators: Map<string, BusinessCreator>,
 ): BusinessApplication {
-  const { campaigns, ...application } = row;
+  const { campaigns, creator_directory, ...application } = row;
+  // Prefer the joined creator_directory row; fall back to the pre-fetched map
+  // (used by getBusinessApplication which keeps the two-query path for simplicity).
+  const creator: BusinessCreator | null =
+    creator_directory
+      ? {
+          profile_id: creator_directory.profile_id,
+          full_name: creator_directory.full_name,
+          username: creator_directory.username,
+          avatar_url: creator_directory.avatar_url,
+          city: creator_directory.city,
+          state: creator_directory.state,
+          niches: creator_directory.niches ?? [],
+          custom_niche: creator_directory.custom_niche ?? null,
+        }
+      : (creators.get(application.creator_profile_id) ?? null);
   return {
     ...application,
     status: application.status as ApplicationStatus,
@@ -73,7 +75,7 @@ function toBusinessApplication(
           status: campaigns.status as CampaignStatus,
         }
       : null,
-    creator: creators.get(application.creator_profile_id) ?? null,
+    creator,
   };
 }
 
@@ -84,19 +86,14 @@ export async function listBusinessApplications(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("campaign_applications")
-    .select(
-      `*, campaigns!inner ( id, slug, title, status )`,
-    )
+    .select(APPLICATION_COLUMNS)
     .eq("campaigns.business_profile_id", userId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(200);
 
   if (error || !data) return [];
   const rows = data as unknown as ApplicationRow[];
-  const creators = await creatorSummaries(
-    supabase,
-    rows.map((row) => row.creator_profile_id),
-  );
-  return rows.map((row) => toBusinessApplication(row, creators));
+  return rows.map((row) => toBusinessApplication(row, new Map()));
 }
 
 /** Applications to one owned campaign, newest first. */
@@ -107,18 +104,15 @@ export async function listBusinessCampaignApplications(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("campaign_applications")
-    .select(`*, campaigns!inner ( id, slug, title, status )`)
+    .select(APPLICATION_COLUMNS)
     .eq("campaign_id", campaignId)
     .eq("campaigns.business_profile_id", userId)
-    .order("created_at", { ascending: false });
+    .order("created_at", { ascending: false })
+    .limit(500);
 
   if (error || !data) return [];
   const rows = data as unknown as ApplicationRow[];
-  const creators = await creatorSummaries(
-    supabase,
-    rows.map((row) => row.creator_profile_id),
-  );
-  return rows.map((row) => toBusinessApplication(row, creators));
+  return rows.map((row) => toBusinessApplication(row, new Map()));
 }
 
 /** One owned application, with campaign and creator display data. */
@@ -129,15 +123,14 @@ export async function getBusinessApplication(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("campaign_applications")
-    .select(`*, campaigns!inner ( id, slug, title, status )`)
+    .select(APPLICATION_COLUMNS)
     .eq("id", applicationId)
     .eq("campaigns.business_profile_id", userId)
     .maybeSingle();
 
   if (error || !data) return null;
   const row = data as unknown as ApplicationRow;
-  const creators = await creatorSummaries(supabase, [row.creator_profile_id]);
-  return toBusinessApplication(row, creators);
+  return toBusinessApplication(row, new Map());
 }
 
 /** Application counts grouped by campaign, scoped to the supplied campaign

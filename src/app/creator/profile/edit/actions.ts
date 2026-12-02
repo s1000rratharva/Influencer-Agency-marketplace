@@ -3,6 +3,7 @@
 import { requireCreator } from "@/lib/auth/session";
 import { updateOwnProfile } from "@/services/profile.service";
 import { setOwnCreatorNiches } from "@/services/creator-niche.service";
+import { updateOwnCreatorProfile } from "@/services/creator-profile.service";
 import {
   profileEditSchema,
 } from "@/lib/validations/profile";
@@ -71,6 +72,15 @@ export async function updateProfile(
   });
   if (!savedNiches.ok) {
     return { ...EMPTY_STATE, message: savedNiches.message };
+  }
+
+  const savedCustom = await updateOwnCreatorProfile(user.id, {
+    custom_niche: parsed.data.niches.includes("other")
+      ? parsed.data.customNiche.trim() || null
+      : null,
+  });
+  if (!savedCustom.ok) {
+    return { ...EMPTY_STATE, message: savedCustom.message };
   }
 
   return { ...EMPTY_STATE, ok: true, message: "Profile updated." };

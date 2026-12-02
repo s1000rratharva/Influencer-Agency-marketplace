@@ -21,7 +21,7 @@ import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Form } from "@/components/ui/form";
-import { verificationStatusLabel } from "@/lib/labels";
+import { nicheLabel, verificationStatusLabel } from "@/lib/labels";
 import type { InstagramNotice } from "@/lib/instagram-oauth";
 import {
   getStepSchema,
@@ -440,6 +440,10 @@ function ReviewStep({ values, profile, socialAccounts, onEdit }: ReviewStepProps
       </div>
     );
 
+  const topicLabels = values.niches.map((niche) =>
+    nicheLabel(niche, values.customNiche),
+  );
+
   return (
     <div>
       <h2 className="text-base font-medium">Does this look right?</h2>
@@ -468,12 +472,12 @@ function ReviewStep({ values, profile, socialAccounts, onEdit }: ReviewStepProps
         </ReviewSection>
 
         <ReviewSection title="Topics" editStep={6} onEdit={onEdit}>
-          {tags(values.niches)}
+          {tags(topicLabels)}
           {values.primaryNiche ? (
             <p className="mt-2 text-xs text-muted-foreground">
               Primary niche:{" "}
               <span className="font-medium capitalize text-foreground">
-                {values.primaryNiche.replace(/_/g, " ")}
+                {nicheLabel(values.primaryNiche, values.customNiche)}
               </span>
             </p>
           ) : null}

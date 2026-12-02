@@ -10,6 +10,7 @@ export interface CampaignFormDefaults {
   platforms: string[];
   target_niches: string[];
   collaboration_type: string;
+  creator_slots: string;
   budget_min: string;
   budget_max: string;
   currency: string;
@@ -34,6 +35,7 @@ export function campaignFormDefaults(
     platforms: campaign?.platforms ?? ["instagram"],
     target_niches: targetNiches,
     collaboration_type: campaign?.collaboration_type ?? "paid",
+    creator_slots: campaign?.creator_slots != null ? String(campaign.creator_slots) : "1",
     budget_min: campaign?.budget_min != null ? String(campaign.budget_min) : "",
     budget_max: campaign?.budget_max != null ? String(campaign.budget_max) : "",
     currency: DEFAULT_CURRENCY,

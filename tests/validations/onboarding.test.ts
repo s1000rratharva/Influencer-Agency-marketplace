@@ -51,6 +51,7 @@ describe("onboarding step schemas", () => {
       getStepSchema(6)!.safeParse({
         niches: [NICHE_OPTIONS[0]],
         primaryNiche: NICHE_OPTIONS[0],
+        customNiche: "",
       }).success,
     ).toBe(true);
     expect(getStepSchema(6)!.safeParse({ niches: [], primaryNiche: NICHE_OPTIONS[0] }).success).toBe(false);
@@ -62,12 +63,14 @@ describe("onboarding step schemas", () => {
       getStepSchema(6)!.safeParse({
         niches: NICHE_OPTIONS.slice(0, 6),
         primaryNiche: NICHE_OPTIONS[0],
+        customNiche: "",
       }).success,
     ).toBe(false);
     expect(
       getStepSchema(6)!.safeParse({
         niches: [NICHE_OPTIONS[0]],
         primaryNiche: NICHE_OPTIONS[1],
+        customNiche: "",
       }).success,
     ).toBe(false);
     expect(getStepSchema(7)!.safeParse({ languages: [LANGUAGE_OPTIONS[0]] }).success).toBe(true);
@@ -79,6 +82,35 @@ describe("onboarding step schemas", () => {
         collaborationPreferences: [COLLABORATION_PREFERENCES[0]],
       }).success,
     ).toBe(true);
+  });
+
+  it("requires a custom label when the other niche is selected", () => {
+    const other = { niches: ["other"], primaryNiche: "other" };
+
+    expect(getStepSchema(6)!.safeParse(other).success).toBe(false);
+    expect(
+      getStepSchema(6)!.safeParse({ ...other, customNiche: "a" }).success,
+    ).toBe(false);
+    expect(
+      getStepSchema(6)!.safeParse({ ...other, customNiche: "Pet care" }).success,
+    ).toBe(true);
+    expect(
+      getStepSchema(6)!.safeParse({
+        niches: ["fashion"],
+        primaryNiche: "fashion",
+        customNiche: "ignored",
+      }).success,
+    ).toBe(true);
+  });
+
+  it("offers only languages used in India", () => {
+    expect(LANGUAGE_OPTIONS).toContain("english");
+    expect(LANGUAGE_OPTIONS).toContain("hindi");
+    expect(LANGUAGE_OPTIONS).toContain("tamil");
+    expect(LANGUAGE_OPTIONS).toContain("gujarati");
+    expect(LANGUAGE_OPTIONS).not.toContain("spanish");
+    expect(LANGUAGE_OPTIONS).not.toContain("french");
+    expect(LANGUAGE_OPTIONS).not.toContain("japanese");
   });
 
   it("strips unknown fields on no-input steps", () => {

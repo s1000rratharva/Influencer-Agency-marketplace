@@ -107,7 +107,8 @@ function CampaignRow({ campaign }: { campaign: Campaign }) {
           {campaign.title}
         </Link>
         <p className="mt-1 text-xs text-muted-foreground">
-          {campaign.category} · {campaign.platforms.join(", ")} · Updated{" "}
+          {campaign.category} · {campaign.platforms.join(", ")} · Hiring{" "}
+          {campaign.creator_slots} creator{campaign.creator_slots === 1 ? "" : "s"} · Updated{" "}
           {new Date(campaign.updated_at).toLocaleDateString()}
         </p>
       </div>

@@ -31,7 +31,7 @@ import {
 } from "@/types/creator.types";
 import { citiesForState, INDIAN_STATES } from "@/lib/locations";
 import { cn } from "cn";
-import { label as labelFor } from "@/lib/labels";
+import { label as labelFor, nicheLabel } from "@/lib/labels";
 import type { OnboardingValues } from "@/lib/validations/onboarding";
 
 type WizardForm = UseFormReturn<OnboardingValues>;
@@ -293,6 +293,7 @@ const FIELD_LABELS: Partial<Record<FieldPath<OnboardingValues>, string>> = {
   bio: "About you",
   niches: "Niches",
   primaryNiche: "Primary niche",
+  customNiche: "Your niche",
   languages: "Languages",
   contentTypes: "Content types",
   collaborationPreferences: "Open to",
@@ -345,7 +346,9 @@ function MultiCheckboxField({
           <div
             className={cn(
               "grid gap-2",
-              columns === 2 ? "grid-cols-2" : "grid-cols-2 sm:grid-cols-3",
+              columns === 2
+                ? "grid-cols-1 sm:grid-cols-2"
+                : "grid-cols-1 sm:grid-cols-2 sm:grid-cols-3",
             )}
           >
             {options.map((option) => {
@@ -402,6 +405,8 @@ function MultiCheckboxField({
 function NicheFields({ form }: { form: WizardForm }) {
   const niches = useWatch({ control: form.control, name: "niches" });
   const currentPrimary = useWatch({ control: form.control, name: "primaryNiche" });
+  const customNiche = useWatch({ control: form.control, name: "customNiche" });
+  const hasOther = niches.includes("other");
 
   function toggleNiche(slug: string, checked: boolean) {
     const next = checked
@@ -465,6 +470,31 @@ function NicheFields({ form }: { form: WizardForm }) {
         )}
       />
 
+      {hasOther ? (
+        <FormField
+          control={form.control}
+          name="customNiche"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Your niche</FormLabel>
+              <FormControl>
+                <Input
+                  placeholder="e.g. Pet care, Home brewing, Crochet"
+                  maxLength={80}
+                  {...field}
+                  value={field.value ?? ""}
+                />
+              </FormControl>
+              <FormDescription>
+                Write the topic that best describes your content. This is saved
+                with your profile.
+              </FormDescription>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+      ) : null}
+
       <FormField
         control={form.control}
         name="primaryNiche"
@@ -487,7 +517,7 @@ function NicheFields({ form }: { form: WizardForm }) {
               <SelectContent>
                 {niches.map((slug) => (
                   <SelectItem key={slug} value={slug}>
-                    {labelFor(slug)}
+                    {nicheLabel(slug, customNiche)}
                   </SelectItem>
                 ))}
               </SelectContent>

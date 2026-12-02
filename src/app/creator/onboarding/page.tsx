@@ -11,7 +11,7 @@ import { getOwnCreatorProfile } from "@/services/creator-profile.service";
 import { listOwnSocialAccounts } from "@/services/social-account.service";
 import { OnboardingWizard } from "./onboarding-wizard";
 import type { OnboardingValues } from "@/lib/validations/onboarding";
-import type { Profile } from "@/types/creator.types";
+import { LANGUAGE_OPTIONS, type Language, type Profile } from "@/types/creator.types";
 
 export const metadata = { title: "Set up your profile" };
 
@@ -76,6 +76,7 @@ function buildInitialValues(
   creatorProfile: {
     bio: string | null;
     niches: string[];
+    custom_niche: string | null;
     languages: string[];
     content_types: string[];
     collaboration_preferences: string[];
@@ -90,7 +91,13 @@ function buildInitialValues(
     bio: creatorProfile?.bio ?? "",
     niches: (creatorProfile?.niches ?? []) as OnboardingValues["niches"],
     primaryNiche: (creatorProfile?.niches[0] ?? "") as OnboardingValues["primaryNiche"],
-    languages: creatorProfile?.languages ?? [],
+    customNiche: creatorProfile?.custom_niche ?? "",
+    // Drop saved values that are no longer in the India-first list, so a
+    // resumed wizard can't get stuck failing the language step.
+    languages: (creatorProfile?.languages ?? []).filter(
+      (language): language is Language =>
+        (LANGUAGE_OPTIONS as readonly string[]).includes(language),
+    ),
     contentTypes: creatorProfile?.content_types ?? [],
     collaborationPreferences:
       creatorProfile?.collaboration_preferences ?? [],

@@ -3,7 +3,11 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { SparklesIcon } from "lucide-react";
 
-import { requireCreator } from "@/lib/auth/session";
+import {
+  getProfile,
+  getUser,
+  homePathForRole,
+} from "@/lib/auth/session";
 import { getOwnCreatorProfile } from "@/services/creator-profile.service";
 import {
   getRecommendedCampaigns,
@@ -34,27 +38,34 @@ export default function CreatorDiscoverPage({ searchParams }: PageProps) {
 
 async function DiscoverLoader({ searchParams }: PageProps) {
   await connection();
-  const { user } = await requireCreator();
-  const creatorProfile = await getOwnCreatorProfile(user.id);
+  const user = await getUser();
+  if (!user) redirect("/login");
+
+  const params = await searchParams;
+  const recommendationPromises = RECOMMENDATION_SECTIONS.map((section) => {
+    const raw = params[section.key];
+    const value = Array.isArray(raw) ? raw[0] : raw;
+    const page = Number.parseInt(value ?? "1", 10);
+    return getRecommendedCampaigns(
+      section.key,
+      Number.isFinite(page) && page > 0 ? page : 1,
+      RECOMMENDATION_PAGE_SIZE,
+    );
+  });
+
+  const [profile, creatorProfile, results] = await Promise.all([
+    getProfile(user.id),
+    getOwnCreatorProfile(user.id),
+    Promise.all(recommendationPromises),
+  ]);
+
+  if (!profile) redirect("/login");
+  if (profile.role !== "creator") redirect(homePathForRole(profile.role));
 
   // Discovery is the creator landing page, so it carries the onboarding gate.
   if (!creatorProfile?.onboarding_completed) {
     redirect("/creator/onboarding");
   }
-
-  const params = await searchParams;
-  const results = await Promise.all(
-    RECOMMENDATION_SECTIONS.map((section) => {
-      const raw = params[section.key];
-      const value = Array.isArray(raw) ? raw[0] : raw;
-      const page = Number.parseInt(value ?? "1", 10);
-      return getRecommendedCampaigns(
-        section.key,
-        Number.isFinite(page) && page > 0 ? page : 1,
-        RECOMMENDATION_PAGE_SIZE,
-      );
-    }),
-  );
 
   const failed = results.find((result) => !result.ok);
   const sections: RecommendationPage[] = results.flatMap((result) =>

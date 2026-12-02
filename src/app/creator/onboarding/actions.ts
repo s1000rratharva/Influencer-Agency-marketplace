@@ -135,6 +135,18 @@ export async function saveOnboardingStep(input: {
     if (!savedNiches.ok) {
       return { ...EMPTY_STATE, message: savedNiches.message };
     }
+
+    // Keep the creator's own wording for the "other" niche. Clear it
+    // whenever "other" is no longer selected so stale text can't linger.
+    const savedCustom = await updateOwnCreatorProfile(user.id, {
+      custom_niche: values.niches.includes("other")
+        ? values.customNiche.trim() || null
+        : null,
+    });
+    if (!savedCustom.ok) {
+      return { ...EMPTY_STATE, message: savedCustom.message };
+    }
+
     const failure = await advance();
     if (failure) return failure;
     return { ...EMPTY_STATE, ok: true };
