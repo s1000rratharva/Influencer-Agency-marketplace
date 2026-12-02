@@ -38,6 +38,7 @@ function bid(
       city: null,
       state: null,
       niches,
+      custom_niche: null,
     },
   };
 }

@@ -15,7 +15,14 @@ import type { CreatorDirectoryEntry } from "./creator.types";
 /** Public-safe creator summary shown next to applications and collaborations. */
 export type BusinessCreator = Pick<
   CreatorDirectoryEntry,
-  "profile_id" | "full_name" | "username" | "avatar_url" | "city" | "state" | "niches"
+  | "profile_id"
+  | "full_name"
+  | "username"
+  | "avatar_url"
+  | "city"
+  | "state"
+  | "niches"
+  | "custom_niche"
 >;
 
 /** An application to one of the signed-in business's campaigns. */

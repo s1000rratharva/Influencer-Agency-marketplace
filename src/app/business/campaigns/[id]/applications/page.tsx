@@ -28,7 +28,7 @@ import {
   applicationStatusLabel,
   applicationStatusesForFilter,
   campaignStatusLabel,
-  label,
+  nicheLabel,
   SIMPLE_APPLICATION_FILTERS,
   simpleApplicationStatus,
 } from "@/lib/labels";
@@ -300,7 +300,7 @@ function ApplicationRow({
           <div className="mt-2 flex flex-wrap gap-1">
             {(application.creator?.niches ?? []).slice(0, 4).map((niche) => (
               <Badge key={niche} variant="secondary" className="text-[10px]">
-                {label(niche)}
+                {nicheLabel(niche, application.creator?.custom_niche)}
               </Badge>
             ))}
           </div>

@@ -10,6 +10,7 @@ export type CreatorProfilePatch = Partial<
     CreatorProfile,
     | "bio"
     | "niches"
+    | "custom_niche"
     | "languages"
     | "content_types"
     | "collaboration_preferences"

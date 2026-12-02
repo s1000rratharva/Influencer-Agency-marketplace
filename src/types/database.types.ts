@@ -421,6 +421,7 @@ export type Database = {
           collaboration_preferences: string[];
           content_types: string[];
           created_at: string;
+          custom_niche: string | null;
           languages: string[];
           niches: string[];
           onboarding_completed: boolean;
@@ -434,6 +435,7 @@ export type Database = {
           collaboration_preferences?: string[];
           content_types?: string[];
           created_at?: string;
+          custom_niche?: string | null;
           languages?: string[];
           niches?: string[];
           onboarding_completed?: boolean;
@@ -446,6 +448,7 @@ export type Database = {
           collaboration_preferences?: string[];
           content_types?: string[];
           created_at?: string;
+          custom_niche?: string | null;
           languages?: string[];
           niches?: string[];
           onboarding_completed?: boolean;
@@ -975,6 +978,7 @@ export type Database = {
           collaboration_preferences: string[];
           content_types: string[];
           created_at: string;
+          custom_niche: string | null;
           full_name: string | null;
           languages: string[];
           niches: string[];

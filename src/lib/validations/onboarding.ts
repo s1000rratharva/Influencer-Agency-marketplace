@@ -60,6 +60,12 @@ const phone = z.union(
   { error: "Enter a valid phone number." },
 );
 
+/** Free-text label saved only when the creator selects the "other" niche. */
+const customNiche = z
+  .string()
+  .trim()
+  .max(80, { error: "Custom niche must be 80 characters or fewer." });
+
 function stringOptions(options: readonly string[], min: number, max: number, label: string) {
   return z
     .array(z.enum(options as [string, ...string[]]))
@@ -81,11 +87,20 @@ export const onboardingStepSchemas = {
       primaryNiche: z.enum(NICHE_OPTIONS, {
         error: "Choose a primary niche.",
       }),
+      customNiche,
     })
     .refine((values) => values.niches.includes(values.primaryNiche), {
       path: ["primaryNiche"],
       error: "Your primary niche must be one of your selected niches.",
-    }),
+    })
+    .refine(
+      (values) =>
+        !values.niches.includes("other") || values.customNiche.length >= 2,
+      {
+        path: ["customNiche"],
+        error: "Describe your niche (at least 2 characters).",
+      },
+    ),
   7: z.object({ languages: stringOptions(LANGUAGE_OPTIONS, 1, 6, "languages") }),
   8: z.object({ contentTypes: stringOptions(CONTENT_TYPE_OPTIONS, 1, 6, "content types") }),
   // Step 9 (social accounts) is saved through its own add/remove

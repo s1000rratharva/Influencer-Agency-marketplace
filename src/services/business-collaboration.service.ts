@@ -19,7 +19,7 @@ import type { CreatorDirectoryEntry } from "@/types/creator.types";
 import type { ServiceResult } from "./profile.service";
 
 const CREATOR_COLUMNS =
-  "profile_id, full_name, username, avatar_url, city, state, niches";
+  "profile_id, full_name, username, avatar_url, city, state, niches, custom_niche";
 
 export type SupabaseClient = Awaited<ReturnType<typeof createClient>>;
 
@@ -30,7 +30,14 @@ type CollaborationRow = Omit<Collaboration, "deliverables"> & {
 
 type CreatorRow = Pick<
   CreatorDirectoryEntry,
-  "profile_id" | "full_name" | "username" | "avatar_url" | "city" | "state" | "niches"
+  | "profile_id"
+  | "full_name"
+  | "username"
+  | "avatar_url"
+  | "city"
+  | "state"
+  | "niches"
+  | "custom_niche"
 >;
 
 /** collaborations.deliverables is untyped jsonb in the generated types. */
@@ -69,6 +76,7 @@ export async function creatorSummaries(
         city: entry.city,
         state: entry.state,
         niches: entry.niches ?? [],
+        custom_niche: entry.custom_niche ?? null,
       },
     ]),
   );

@@ -4,6 +4,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 
 import { requireCreator } from "@/lib/auth/session";
+import { nicheLabel } from "@/lib/labels";
 import { getOwnCreatorProfile } from "@/services/creator-profile.service";
 import { listOwnSocialAccounts } from "@/services/social-account.service";
 import {
@@ -166,7 +167,7 @@ async function CreatorProfile() {
                   ) : (
                     creatorProfile.niches.map((niche) => (
                       <Badge key={niche} variant="secondary" className="capitalize">
-                        {niche.replace(/_/g, " ")}
+                        {nicheLabel(niche, creatorProfile.custom_niche)}
                       </Badge>
                     ))
                   )}

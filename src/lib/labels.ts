@@ -109,6 +109,15 @@ export function label(value: string | null | undefined): string {
     .replace(/\b\w/g, (char) => char.toUpperCase());
 }
 
+/** Prefer the creator's custom text when they chose the "other" niche. */
+export function nicheLabel(
+  slug: string | null | undefined,
+  customNiche?: string | null,
+): string {
+  if (slug === "other" && customNiche?.trim()) return customNiche.trim();
+  return label(slug);
+}
+
 export function simpleCampaignStatus(status: CampaignStatus): SimpleCampaignStatus {
   if (status === "draft") return "draft";
   if (status === "paused") return "paused";

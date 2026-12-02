@@ -17,7 +17,7 @@ import type { CreatorDirectoryEntry } from "@/types/creator.types";
 import type { ServiceResult } from "./profile.service";
 
 const CREATOR_COLUMNS =
-  "profile_id, full_name, username, avatar_url, city, state, niches";
+  "profile_id, full_name, username, avatar_url, city, state, niches, custom_niche";
 
 type ApplicationRow = Omit<BusinessApplication, "campaign" | "creator"> & {
   campaigns: { id: string; slug: string; title: string; status: string } | null;
@@ -39,7 +39,14 @@ async function creatorSummaries(
 
   const entries = data as unknown as Pick<
     CreatorDirectoryEntry,
-    "profile_id" | "full_name" | "username" | "avatar_url" | "city" | "state" | "niches"
+    | "profile_id"
+    | "full_name"
+    | "username"
+    | "avatar_url"
+    | "city"
+    | "state"
+    | "niches"
+    | "custom_niche"
   >[];
   return new Map(
     entries.map((entry) => [
@@ -52,6 +59,7 @@ async function creatorSummaries(
         city: entry.city,
         state: entry.state,
         niches: entry.niches ?? [],
+        custom_niche: entry.custom_niche ?? null,
       },
     ]),
   );

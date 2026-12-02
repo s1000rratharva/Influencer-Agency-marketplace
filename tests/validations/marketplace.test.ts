@@ -121,7 +121,11 @@ describe("verification requests", () => {
 });
 
 describe("profile and portfolio input", () => {
-  const nicheFields = { niches: ["fashion"], primaryNiche: "fashion" };
+  const nicheFields = {
+    niches: ["fashion"],
+    primaryNiche: "fashion",
+    customNiche: "",
+  };
 
   it("rejects attempts to smuggle role changes through profile updates", () => {
     const parsed = profileEditSchema.safeParse({

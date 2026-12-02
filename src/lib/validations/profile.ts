@@ -53,9 +53,20 @@ export const profileEditSchema = z.object({
   primaryNiche: z.enum(NICHE_OPTIONS, {
     error: "Choose a primary niche.",
   }),
+  customNiche: z
+    .string()
+    .trim()
+    .max(80, { error: "Custom niche must be 80 characters or fewer." }),
 }).refine((values) => values.niches.includes(values.primaryNiche), {
   path: ["primaryNiche"],
   error: "Your primary niche must be one of your selected niches.",
-});
+}).refine(
+  (values) =>
+    !values.niches.includes("other") || values.customNiche.length >= 2,
+  {
+    path: ["customNiche"],
+    error: "Describe your niche (at least 2 characters).",
+  },
+);
 
 export type ProfileEditValues = z.infer<typeof profileEditSchema>;
