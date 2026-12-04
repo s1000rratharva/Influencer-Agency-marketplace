@@ -175,7 +175,7 @@ function CampaignMessagesView({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="text-sm font-medium">{creatorName}</p>
+                      <p className="text-sm font-medium min-w-0 truncate">{creatorName}</p>
                       <Badge
                         variant={applicationStatusVariant(applicant.applicationStatus)}
                         className="text-xs"

@@ -102,7 +102,7 @@ async function DashboardLoader() {
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <Card className="lg:col-span-2">
-          <CardHeader className="flex flex-row items-center justify-between gap-4">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-4 min-w-0">
             <div>
               <CardTitle>Campaigns and applications</CardTitle>
               <CardDescription>

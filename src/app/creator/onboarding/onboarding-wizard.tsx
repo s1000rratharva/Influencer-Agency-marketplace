@@ -302,7 +302,7 @@ export function OnboardingWizard({
 
   return (
     <div className="mx-auto w-full max-w-2xl px-4 py-8 sm:py-12">
-      <div className="flex items-center justify-between gap-4 text-sm">
+      <div className="flex flex-wrap items-center justify-between gap-4 text-sm">
         <span className="font-medium text-foreground">
           {isReview ? "Ready to finish" : `Step ${group} of ${GROUP_COUNT}`}
         </span>
@@ -310,7 +310,7 @@ export function OnboardingWizard({
           type="button"
           onClick={handleSaveAndExit}
           disabled={isPending}
-          className="text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
+          className="min-h-10 px-1 py-1 text-muted-foreground underline-offset-4 hover:text-foreground hover:underline disabled:opacity-50"
         >
           Save what&apos;s done &amp; exit
         </button>

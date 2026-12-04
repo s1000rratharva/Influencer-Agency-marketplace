@@ -56,7 +56,7 @@ export default function ContactPage() {
               <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
                 {channel.description}
               </p>
-              <p className="mt-4 text-sm font-medium text-primary">
+              <p className="mt-4 text-sm font-medium text-primary break-words">
                 {channel.action}
               </p>
             </>
