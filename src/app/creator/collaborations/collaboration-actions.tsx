@@ -345,12 +345,12 @@ export function DeliverableSubmitForm({
   useActionToast(state);
 
   return (
-    <form action={formAction} className="flex items-center gap-2">
+    <form action={formAction} className="flex flex-wrap items-center gap-2">
       <Input
         name="asset_url"
         placeholder="Asset link (optional)"
         aria-label="Asset link"
-        className="h-8 text-xs"
+        className="h-8 min-w-0 flex-1 text-xs"
       />
       <Button type="submit" size="sm" variant="outline" disabled={isPending}>
         {isPending ? <Loader2Icon className="size-4 animate-spin" /> : null}

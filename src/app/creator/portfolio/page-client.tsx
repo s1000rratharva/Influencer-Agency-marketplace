@@ -120,7 +120,7 @@ export function PortfolioCard({ item }: { item: PortfolioItem }) {
         <CardDescription className="line-clamp-2 min-h-16 px-4 py-3 text-sm">
           {item.description ?? "No description"}
         </CardDescription>
-        <CardFooter className="border-t px-4 py-3 flex items-center justify-between">
+        <CardFooter className="border-t px-4 py-3 flex flex-wrap items-center justify-between gap-2">
           <Badge variant="outline" className="text-xs capitalize">
             {item.media_type.replace(/_/g, " ")}
           </Badge>

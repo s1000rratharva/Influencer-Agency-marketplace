@@ -91,7 +91,7 @@ async function CollaborationsLoader({
                 id="status"
                 name="status"
                 defaultValue={statusFilter}
-                className="h-9 rounded-xl border border-input bg-card/80 px-3 text-sm"
+                className="h-9 w-full rounded-xl border border-input bg-card/80 px-3 text-sm"
               >
                 {SIMPLE_COLLABORATION_FILTERS.map((filter) => (
                   <option key={filter.value} value={filter.value}>

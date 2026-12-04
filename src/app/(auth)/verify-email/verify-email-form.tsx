@@ -94,16 +94,16 @@ export function VerifyEmailForm() {
         ) : null}
       </form>
 
-      <div className="mt-6 flex items-center justify-between text-sm">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-2 text-sm">
         <Link
           href="/login"
-          className="font-medium text-primary hover:underline"
+          className="py-1 font-medium text-primary hover:underline"
         >
           Back to log in
         </Link>
         <Link
           href="/signup"
-          className="text-muted-foreground hover:text-foreground hover:underline"
+          className="py-1 text-muted-foreground hover:text-foreground hover:underline"
         >
           Use a different email
         </Link>

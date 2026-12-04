@@ -98,7 +98,7 @@ function MessagesView({
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="min-w-0 truncate text-sm font-medium">{title}</p>
                         {campaign ? (
-                          <span className="truncate text-xs text-muted-foreground">
+                          <span className="min-w-0 truncate text-xs text-muted-foreground">
                             · {campaign}
                           </span>
                         ) : conversation.collaboration?.campaign_id === null ? (

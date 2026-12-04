@@ -175,7 +175,7 @@ function MessagesView({
                         </div>
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
-                            <p className="text-sm font-medium">{campaign.title}</p>
+                            <p className="text-sm font-medium min-w-0">{campaign.title}</p>
                             <Badge
                               variant={campaignStatusVariant(campaign.status)}
                               className="text-xs"

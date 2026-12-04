@@ -150,7 +150,7 @@ export function MessageThread({
 
   return (
     <div className="flex h-[min(70vh,640px)] flex-col overflow-hidden rounded-3xl border border-border bg-card">
-      <div className="flex-1 space-y-4 overflow-y-auto p-3 sm:p-4">
+      <div className="flex-1 min-h-0 space-y-4 overflow-y-auto p-3 sm:p-4">
         {messages.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             No messages yet. Say hello to start the conversation.
@@ -184,7 +184,7 @@ export function MessageThread({
         <div ref={bottomRef} />
       </div>
 
-      <div className="border-t border-border p-3">
+      <div className="border-t border-border p-3 shrink-0">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex items-end gap-2" noValidate>
             <FormField
@@ -196,6 +196,7 @@ export function MessageThread({
                     <Textarea
                       {...field}
                       rows={2}
+                      className="max-h-[40vh] overflow-y-auto"
                       placeholder="Write a message…"
                       aria-label="Message"
                       onKeyDown={(event) => {
@@ -213,7 +214,7 @@ export function MessageThread({
                 </FormItem>
               )}
             />
-            <Button type="submit" size="icon" disabled={isSending} aria-label="Send message">
+            <Button type="submit" size="icon" disabled={isSending} aria-label="Send message" className="size-10 shrink-0">
               {isSending ? (
                 <Loader2Icon className="size-4 animate-spin" />
               ) : (

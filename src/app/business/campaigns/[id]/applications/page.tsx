@@ -216,7 +216,7 @@ async function CampaignApplicationsLoader({
                   id="status"
                   name="status"
                   defaultValue={statusFilter}
-                  className="h-9 rounded-xl border border-input bg-card/80 px-3 text-sm"
+                  className="h-9 w-full rounded-xl border border-input bg-card/80 px-3 text-sm"
                 >
                   {SIMPLE_APPLICATION_FILTERS.map((filter) => (
                     <option key={filter.value} value={filter.value}>
@@ -233,7 +233,7 @@ async function CampaignApplicationsLoader({
                   id="niche"
                   name="niche"
                   defaultValue={nicheFilter}
-                  className="h-9 rounded-xl border border-input bg-card/80 px-3 text-sm"
+                  className="h-9 w-full rounded-xl border border-input bg-card/80 px-3 text-sm"
                 >
                   <option value="all">All niches</option>
                   {nicheOptions.map((niche) => (
@@ -251,7 +251,7 @@ async function CampaignApplicationsLoader({
                   id="sort"
                   name="sort"
                   defaultValue={sort}
-                  className="h-9 rounded-xl border border-input bg-card/80 px-3 text-sm"
+                  className="h-9 w-full rounded-xl border border-input bg-card/80 px-3 text-sm"
                 >
                   {BID_SORTS.map((option) => (
                     <option key={option.value} value={option.value}>

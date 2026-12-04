@@ -75,7 +75,7 @@ export default function BusinessLayout({
   ];
 
   return (
-    <div className="min-h-screen lg:flex">
+    <div className="min-h-dvh lg:flex">
       <MobileNavShell
         homeHref="/business"
         brandLabel="Business Marketplace"

@@ -12,7 +12,7 @@ export default function MarketingLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-40 border-b border-border/70 bg-background/80 backdrop-blur-xl">
         <div className="relative mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5">
           <Link href="/" className="group flex items-center gap-2.5">
