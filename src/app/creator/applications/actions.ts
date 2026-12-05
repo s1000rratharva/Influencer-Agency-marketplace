@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { requireCreator } from "@/lib/auth/session";
+import { rateLimit } from "@/lib/rate-limit";
 import {
   getOwnCreatorProfile,
   updateOwnCreatorProfile,
@@ -60,6 +61,11 @@ export async function applyToCampaign(
   }
 
   const { user } = await requireCreator();
+
+  // S6: best-effort anti-spam.
+  if (!rateLimit(`applyToCampaign:${user.id}`, 20, 60 * 60_000).ok) {
+    return { ...EMPTY_STATE, message: "You're applying to campaigns too quickly. Try again later." };
+  }
 
   const creatorProfile = await getOwnCreatorProfile(user.id);
   if (!creatorProfile?.onboarding_completed) {

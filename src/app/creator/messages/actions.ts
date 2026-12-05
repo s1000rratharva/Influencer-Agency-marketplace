@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireCreator } from "@/lib/auth/session";
 import { messageSchema } from "@/lib/validations/collaboration";
 import { uuidSchema } from "@/lib/validations/ids";
+import { rateLimit } from "@/lib/rate-limit";
 import {
   markConversationRead,
   sendMessage,
@@ -51,6 +52,9 @@ export async function sendMessageAction(
   if (!id.success) return { ...EMPTY_STATE, message: "Invalid request." };
 
   const { user } = await requireCreator();
+  if (!rateLimit(`sendMessage:${user.id}`, 30, 60_000).ok) {
+    return { ...EMPTY_STATE, message: "You're sending messages too quickly. Try again in a moment." };
+  }
   const result = await sendMessage({
     conversationId: id.data,
     senderProfileId: user.id,

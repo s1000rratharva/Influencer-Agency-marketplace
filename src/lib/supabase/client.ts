@@ -16,5 +16,13 @@ export function createClient() {
     );
   }
 
-  return createBrowserClient(url, publishableKey);
+  return createBrowserClient(url, publishableKey, {
+    // `Secure` in production + `SameSite=Lax` + `Path=/`. NOT `httpOnly`:
+    // the browser client reads/writes session tokens via `document.cookie`.
+    cookieOptions: {
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+    },
+  });
 }

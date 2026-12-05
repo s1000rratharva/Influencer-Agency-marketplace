@@ -2,6 +2,7 @@ import Image from "next/image";
 import { ExternalLinkIcon, ImagesIcon } from "lucide-react";
 
 import { Card, CardContent } from "@/components/ui/card";
+import { isSafeHttpUrl } from "@/lib/safe-url";
 import type { PortfolioItem } from "@/types/creator.types";
 
 /**
@@ -48,7 +49,7 @@ function PortfolioGalleryCard({ item }: { item: PortfolioItem }) {
   return (
     <Card className="group overflow-hidden">
       <a
-        href={item.media_url}
+        href={isSafeHttpUrl(item.media_url) ? item.media_url : undefined}
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${item.title} — open ${mediaLabel}`}

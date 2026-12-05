@@ -5,6 +5,7 @@ import { ArrowRightIcon, PlusIcon } from "lucide-react";
 
 import { requireBusiness } from "@/lib/auth/session";
 import { campaignPath } from "@/lib/campaign-paths";
+import { isSafeHttpUrl } from "@/lib/safe-url";
 import { campaignStatusVariant } from "@/lib/business-format";
 import { campaignStatusLabel } from "@/lib/labels";
 import {
@@ -141,9 +142,9 @@ async function DashboardLoader() {
             </div>
             <div>
               <p className="text-xs text-muted-foreground">Website</p>
-              {businessProfile.website ? (
+              {isSafeHttpUrl(businessProfile.website) ? (
                 <a
-                  href={businessProfile.website}
+                  href={businessProfile.website ?? ""}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="break-all text-primary hover:underline"
