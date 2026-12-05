@@ -1,5 +1,7 @@
 import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
 
+import "server-only";
+
 /**
  * AES-256-GCM encryption for Instagram access tokens. Tokens are secrets:
  * they are encrypted before they reach the database and never returned to

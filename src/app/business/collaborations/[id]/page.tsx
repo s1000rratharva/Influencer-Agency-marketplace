@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import { ArrowLeftIcon, CalendarDaysIcon } from "lucide-react";
 
 import { requireBusiness } from "@/lib/auth/session";
+import { isSafeHttpUrl } from "@/lib/safe-url";
 import {
   collaborationStatusVariant,
   formatDate,
@@ -288,9 +289,9 @@ function DeliverableRow({
           ? `Due ${formatDate(deliverable.due_date)}`
           : "No due date"}
       </p>
-      {deliverable.asset_url ? (
+      {isSafeHttpUrl(deliverable.asset_url) ? (
         <a
-          href={deliverable.asset_url}
+          href={deliverable.asset_url ?? ""}
           target="_blank"
           rel="noreferrer"
           className="mt-2 block truncate text-xs text-primary hover:underline"

@@ -8,6 +8,8 @@ import {
 import { emailOtpTypeSchema, sanitizeNextPath } from "@/lib/validations/auth";
 import { homePathForRole } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
+import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/password-recovery";
+import { getAppOrigin } from "@/lib/instagram-oauth";
 import type { ProfileRole } from "@/types/creator.types";
 
 /**
@@ -22,7 +24,14 @@ import type { ProfileRole } from "@/types/creator.types";
  * same-origin path, falling back to a role-based landing page.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
+  // Use a trusted application origin, never a request-derived `Host`/forwarded
+  // host, so post-auth redirects (and emitted session cookies) can't be pushed
+  // off-origin. `next` is separately sanitized to a same-origin path.
+  const origin = getAppOrigin(
+    process.env,
+    process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  );
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
   const type = searchParams.get("type");
@@ -74,6 +83,21 @@ export async function GET(request: NextRequest) {
   } else {
     // Nothing to confirm — send the user somewhere sensible.
     return NextResponse.redirect(`${origin}/login`);
+  }
+
+  // S5 hardening: only a genuine password-recovery landing may reset the
+  // password without a current-password check. Mark a short-lived,
+  // httpOnly recovery cookie; `resetPassword` requires + clears it.
+  const isRecovery =
+    (otpType.success && otpType.data === "recovery") || next === "/reset-password";
+  if (isRecovery) {
+    cookieStore.set(PASSWORD_RECOVERY_COOKIE, "1", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 600,
+    });
   }
 
   // Google OAuth cannot carry app metadata, so apply the role selected on

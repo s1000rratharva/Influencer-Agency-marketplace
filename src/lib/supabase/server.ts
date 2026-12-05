@@ -23,6 +23,15 @@ export async function createClient() {
   const cookieStore = await cookies();
 
   return createServerClient(url, publishableKey, {
+    // Harden session cookies: `Secure` (prod/https), `SameSite=Lax`, `Path=/`.
+    // We do NOT set `httpOnly`: `@supabase/ssr` `createBrowserClient` reads
+    // and refreshes session tokens in JS for Supabase Realtime. Full
+    // `httpOnly` requires moving auth fully server-side.
+    cookieOptions: {
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+    },
     cookies: {
       getAll() {
         return cookieStore.getAll();

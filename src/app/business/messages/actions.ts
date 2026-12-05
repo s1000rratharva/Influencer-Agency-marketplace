@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireBusiness } from "@/lib/auth/session";
+import { rateLimit } from "@/lib/rate-limit";
 import { getBusinessCampaign } from "@/services/business-campaign.service";
 import { messageSchema } from "@/lib/validations/collaboration";
 import { uuidSchema } from "@/lib/validations/ids";
@@ -53,6 +54,9 @@ export async function sendMessageAction(
   if (!id.success) return { ...EMPTY_STATE, message: "Invalid request." };
 
   const { user } = await requireBusiness();
+  if (!rateLimit(`sendMessage:${user.id}`, 30, 60_000).ok) {
+    return { ...EMPTY_STATE, message: "You're sending messages too quickly. Try again in a moment." };
+  }
   const result = await sendMessage({
     conversationId: id.data,
     senderProfileId: user.id,

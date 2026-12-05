@@ -18,6 +18,8 @@ import {
   type GoogleRole,
 } from "@/lib/auth/google";
 import { homePathForRole } from "@/lib/auth/session";
+import { PASSWORD_RECOVERY_COOKIE } from "@/lib/auth/password-recovery";
+import { rateLimit } from "@/lib/rate-limit";
 import { authErrorMessage } from "@/lib/auth-error";
 import { createClient } from "@/lib/supabase/server";
 import type * as z from "zod";
@@ -208,6 +210,14 @@ export async function forgotPassword(
   if (parsed.values === null) return parsed.state;
 
   const email = parsed.values.email.trim().toLowerCase();
+  // S6: best-effort anti-spam (Supabase Auth also rate-limits emails).
+  if (!rateLimit(`forgotPassword:${email}`, 3, 10 * 60_000).ok) {
+    return {
+      ...EMPTY_STATE,
+      message: `If an account exists for ${email}, we've sent a password reset link.`,
+    };
+  }
+
   const supabase = await createClient();
 
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
@@ -241,6 +251,18 @@ export async function resetPassword(
   if (parsed.values === null) return parsed.state;
 
   const supabase = await createClient();
+  const cookieStore = await cookies();
+
+  // S5 hardening: only a genuine password-recovery session may reset the
+  // password without confirming the current password. `/auth/confirm`
+  // sets `cm_password_recovery` for recovery landings.
+  if (cookieStore.get(PASSWORD_RECOVERY_COOKIE)?.value !== "1") {
+    return {
+      ...EMPTY_STATE,
+      error:
+        "Open the password-reset link from your email to reset your password.",
+    };
+  }
 
   // The confirm route exchanged the email link for a session, so the
   // user is signed in at this point.
@@ -258,6 +280,8 @@ export async function resetPassword(
   if (error) {
     return { ...EMPTY_STATE, error: authErrorMessage(error.message) };
   }
+
+  cookieStore.delete(PASSWORD_RECOVERY_COOKIE);
 
   const { data: profile } = await supabase
     .from("profiles")

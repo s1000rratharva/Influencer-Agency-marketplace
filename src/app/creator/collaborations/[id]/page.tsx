@@ -6,6 +6,7 @@ import { ArrowLeftIcon, CalendarDaysIcon, MessageSquareIcon } from "lucide-react
 
 import { requireCreator } from "@/lib/auth/session";
 import { collaborationStatusVariant } from "@/lib/business-format";
+import { isSafeHttpUrl } from "@/lib/safe-url";
 import { formatMoney } from "@/lib/money";
 import {
   collaborationStatusHelp,
@@ -229,9 +230,9 @@ function DeliverableRow({
         <CalendarDaysIcon className="size-3.5" />
         {deliverable.due_date ? `Due ${formatDate(deliverable.due_date)}` : "No due date"}
       </p>
-      {deliverable.asset_url ? (
+      {isSafeHttpUrl(deliverable.asset_url) ? (
         <a
-          href={deliverable.asset_url}
+          href={deliverable.asset_url ?? ""}
           target="_blank"
           rel="noreferrer"
           className="mt-2 block truncate text-xs text-primary hover:underline"
